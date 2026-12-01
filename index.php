@@ -53,8 +53,8 @@ if ($result) {
         ?>
             <div class="movie">
                 <img
-                    src="https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled"
-                    alt=""
+                  src="<?php echo htmlspecialchars($film['imageUrl']); ?>"
+                  alt="<?php echo htmlspecialchars($film['title']); ?>"
                 />
                 <div class="movie-details">
                     <div class="genre-list">

@@ -53,8 +53,7 @@ if ($result) {
         ?>
             <div class="movie">
                 <img
-                  src="<?php echo htmlspecialchars($film['imageUrl']); ?>"
-                  alt="<?php echo htmlspecialchars($film['title']); ?>"
+                  src="<?php echo htmlspecialchars($film['imageURL']); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
                 />
                 <div class="movie-details">
                     <div class="genre-list">

@@ -11,6 +11,8 @@ if(!isset($_SESSION['user_id'])) {
 $userId = $_SESSION['user_id'];
 $usernameError = "";
 $emailError = "";
+$genderError = "";
+$dobError = "";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = trim($_POST['username']);
@@ -39,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (empty($email)) {
         $emailError = "Email is required";
     } else if (substr($email, -10) != '@gmail.com') {
-        $emailError = "Email must end wiith @gmail.com";
+        $emailError = "Email must end with @gmail.com";
     } else {
         $checkEmailQuery = "SELECT id FROM Users WHERE email = ? AND id != ?";
 
@@ -52,6 +54,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if(mysqli_num_rows($checkEmailResult) > 0) {
             $emailError = "Email already exists";
+        }
+    }
+
+    if (empty($gender)){
+        $genderError = "Gender is required.";
+    } elseif($gender != 'Male' && $gender != 'Female'){
+        $genderError = "Please select a valid gender";
+    }
+
+    if(empty($dateOfBirth)){
+        $dobError = "Date of birth is required";
+    } else {
+        $today = date('Y-m-d')
+        if($dateOfBirth > $today){
+            $dobError = "Please enter a valid date of birth."
         }
     }
 }
@@ -105,14 +122,18 @@ $user = mysqli_fetch_assoc($result);
             <?php if ($user['gender'] == 'Female') echo 'checked'; ?>>
             <label for="female">Female</label>
         </div>
-        <p class="error-message" id="gender-error"></p>
+        <p class="error-message" id="gender-error">
+            <?php echo $genderError; ?>
+        </p>
     </div>
 
     <div>
          <label for="dateOfBirth">Date Of Birth</label>
          <input type="date" id="dateOfBirth" name="dateOfBirth"
          value="<?php echo $user['dateOfBirth']; ?>">
-          <p class="error-message" id="DOB-error"></p>
+          <p class="error-message" id="DOB-error">
+            <?php echo $dobError; ?>
+          </p>
     </div>
 
     <button type="submit">Update Profile</button>

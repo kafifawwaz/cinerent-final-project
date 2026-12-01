@@ -66,9 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if(empty($dateOfBirth)){
         $dobError = "Date of birth is required";
     } else {
-        $today = date('Y-m-d')
-        if($dateOfBirth > $today){
-            $dobError = "Please enter a valid date of birth."
+        $today = date('Y-m-d');
+        if($dateOfBirth >= $today){
+            $dobError = "Please enter a valid date of birth.";
         }
     }
 }

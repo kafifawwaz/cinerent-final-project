@@ -1,21 +1,19 @@
 <?php
-include './Config/database.php';
-
-$query = "SELECT * FROM Films ORDER BY RAND() LIMIT 6"; 
+include './Config/database.php';    
+$query = "SELECT Films.*, Genre.name AS genreName
+          FROM Films
+          JOIN Genre ON Films.genreId = Genre.id
+          ORDER BY RAND() LIMIT 6";
 $result = mysqli_query($scann, $query);
 
+$film = [];
 if ($result) {
     $films = mysqli_fetch_all($result, MYSQLI_ASSOC);
     mysqli_free_result($result);
 } else {
     error_log("Database query failed: " . mysqli_error($scann));
-    echo "Sorry, we couldn't load the films right now.";
 }
-
 ?>
-
-
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -28,7 +26,6 @@ if ($result) {
   </head>
   <body>
     <?php include './includes/header.php'; ?>
-
     <section class="hero">
       <h1>Welcome to <span>CineRent</span></h1>
       <div class="hero-inner">

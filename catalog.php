@@ -1,9 +1,10 @@
 <?php
 include './Config/database.php';
-$query = "SELECT * FROM Films";
+$query = "SELECT Films.*, Genre.name AS genreName
+        FROM Films
+        JOIN Genre ON Films.genreId = Genre.id";
 $result = mysqli_query($scann, $query);
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -24,6 +24,7 @@ CREATE TABLE Films (
     director VARCHAR(50) NOT NULL,
     releaseYear INT(10) NOT NULL,
     stock INT(10) NOT NULL DEFAULT 0,
+    imageURL VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_films_genre
         FOREIGN KEY (genreId) REFERENCES Genre(id)
@@ -76,8 +77,7 @@ CREATE TABLE RentalDetails (
 );
 
 -- DATA DUMMY / SEED DATA UNTUK TESTING
--- Notes: Data Dummy ini di-insert agar halaman katalog, 
--- home, dan admin tidak kosong saat aplikasi pertama kali di-run.
+-- Notes: Data Dummy ini di-insert agar halaman katalog, home, dan admin tidak kosong saat aplikasi pertama kali di-run.
 
 -- 1. Account Admin Default [pw : Admin@1234]
 INSERT INTO Users (username, email, password, gender, dateOfBirth, role) VALUES

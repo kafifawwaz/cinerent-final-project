@@ -25,7 +25,7 @@ if ($_SERVER["REQUET_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
     $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT);
     $allowedDurations = [3, 7, 14];
 
-    if (!$duration || !in_array($duration, $allowedDurations, ture)) {
+    if (!$duration || !in_array($duration, $allowedDurations, true)) {
         $error = "Please select a valid rental duration";
     } else if (count($cartItems) === 0) {
         $error = "Your cart is empty";
@@ -77,12 +77,12 @@ if ($_SERVER["REQUET_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
             mysqli_stmt_execute($clearCartStmt);
             mysqli_stmt_close($clearCartStmt);
 
-            mysql_commit($scann);
+            mysqli_commit($scann);
 
             header("Location: my_rentals.php");
             exit;
         } catch (Exception $e) {
-            mysql_rollback($scann);
+            mysqli_rollback($scann);
             $error = $e->getMessage();
         }
     }    

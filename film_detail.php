@@ -7,14 +7,14 @@ $film = null;
 if($id) {
     $query = "SELECT Films.*, Genre.name AS genreName
             FROM Films
-            JOIN Genre ON Film.genreId = Genre.id
+            JOIN Genre ON Films.genreId = Genre.id
             WHERE Films.id = ?";
     $stmt = mysqli_prepare($scann, $query);
     mysqli_stmt_bind_param($stmt, "i", $id);
     mysqli_stmt_execute($stmt);
 
     $qresult = mysqli_stmt_get_result($stmt);
-    $film = mysqli_fetch_assoc($result);
+    $film = mysqli_fetch_assoc($qresult);
     mysqli_stmt_close($stmt);
 
 } else {
@@ -27,8 +27,13 @@ if($id) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> <?php echo $film ? htmlspecialchars($film['title']) : 'Film Not Found'; ?> - CineRent</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/header.css">
+    <link rel="stylesheet" href="./assets/css/footer.css">
+    <link rel="stylesheet" href="./assets/css/film_detail.css">
 </head>
 <body>
+    <?php include './includes/header.php' ?>
     <a href="catalog.php">&larr; Back to Catalog</a>
     <?php if ($film) { ?>
         <div class="film-detail">
@@ -50,5 +55,6 @@ if($id) {
     <?php } else { ?>
         <p>Film not found.</p>
     <?php } ?>
+    <?php include './includes/footer.php' ?>
 </body>
 </html>

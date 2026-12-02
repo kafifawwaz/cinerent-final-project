@@ -9,10 +9,10 @@
       <div>
         <h3>QUICK LINKS</h3>
         <ul>
-          <li><a href="home.html"></a>Home</li>
-          <li><a href="home.html"></a>Film Catalog</li>
-          <li><a href="home.html"></a>Login</li>
-          <li><a href="home.html"></a>Register</li>
+          <li><a href="index.php">Home</a></li>
+          <li><a href="catalog.php">Film Catalog</a></li>
+          <li><a href="login.php">Login</a></li>
+          <li><a href="register.php">Register</a></li>
         </ul>
       </div>
       <div>

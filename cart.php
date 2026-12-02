@@ -18,7 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stockStmt = mysqli_prepare($scann, "SELECT stock FROM Films WHERE id = ?");
         mysqli_stmt_bind_param($stockStmt, "i", $filmId);
         mysqli_stmt_execute($stockStmt);
-        $filmData = mysqli_free_assoc(mysqli_stmt_get_result($stockStmt));
+        $filmData = mysqli_fetch_assoc(mysqli_stmt_get_result($stockStmt));
         mysqli_stmt_close($stockStmt);
 
         if ($filmData && $filmData['stock'] > 0) {
@@ -95,7 +95,7 @@ mysqli_stmt_close($stmt);
                     <td><?php echo $item['stock']; ?></td>
                     <td>
                         <form action="cart.php" method="POST">
-                            <input type="hidden" name="filmdId" value="<?php echo $item['id']; ?>">
+                            <input type="hidden" name="filmId" value="<?php echo $item['id']; ?>">
                             <button type="submit" name="remove_from_cart">Remove</button>
                         </form>
                     </td>
@@ -104,7 +104,7 @@ mysqli_stmt_close($stmt);
         </table>
 
         <br>
-        <a href="checkout.php"><button type="button">Proceed to Checkout</button>/a>
+        <a href="checkout.php"><button type="button">Proceed to Checkout</button></a>
     <?php } else { ?>
         <p>Your cart is empty.</p>
     <?php } ?>

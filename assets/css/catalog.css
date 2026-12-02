@@ -1,0 +1,46 @@
+.header p {
+    color: var(--text-secondary-color);
+    border-bottom: 3px solid var(--border-color);
+}
+
+.filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 160px; /* Genre & Sort By share 1 part each, wrap under 160px */
+}
+
+/* Make Search wider (2.5 parts vs 1 part) */
+.input-group:first-child {
+    flex: 2.5 1 240px;
+}
+
+.filter input,
+.filter select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    background-color: var(--ternetray-bg);
+    color: white;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.filter button {
+    flex: 0 0 auto; /* Stay content-sized */
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+}

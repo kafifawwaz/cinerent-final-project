@@ -6,7 +6,7 @@ $query = "SELECT Films.*, Genre.name AS genreName
           ORDER BY RAND() LIMIT 6";
 $result = mysqli_query($scann, $query);
 
-$film = [];
+$films = [];
 if ($result) {
     $films = mysqli_fetch_all($result, MYSQLI_ASSOC);
     mysqli_free_result($result);
@@ -33,8 +33,8 @@ if ($result) {
           Browse thousands of DVD & Blu-ray titles - rent, enjoy, return
         </p>
         <div class="button-wrapper">
-          <button class="primary-button">Browse Catalog</button>
-          <button class="third-button">Join Free</button>
+          <a class="primary-button" href="catalog.php">Browse Catalog</a>
+          <a class="third-button" href="register.php">Join Free</a>
         </div>
       </div>
     </section>
@@ -52,10 +52,7 @@ if ($result) {
             foreach ($films as $film) {
         ?>
             <div class="movie">
-                <img
-                  src="<?php echo htmlspecialchars($film['imageURL']); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
-                />
-                <div class="movie-details">
+                    <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">                <div class="movie-details">
                     <div class="genre-list">
                         <span class="genre">Sci-Fi</span>
                     </div>
@@ -67,16 +64,16 @@ if ($result) {
                     <div class="movie-info">
                         <div class="movie-stock">
                             <?php 
-                                if($film['stock'] <= 3) {
-                                    echo "Low Stock (" . $film['stock'] . ")";
-                                } else if($film['stock'] > 3) {
-                                    echo "Available (" . $film['stock'] . ")";
-                                } else if($film['stock'] == 0) {
+                                if ($film['stock'] <= 0) {
                                     echo 'Not available';
+                                } else if ($film['stock'] <= 3) {
+                                    echo "Low Stock (" . $film['stock'] . ")";
+                                } else {
+                                    echo "Available (" . $film['stock'] . ")";
                                 }
                             ?>
                         </div>
-                        <a class="view-detail-button" href="<?php ?>">View Detail</a>
+                        <a class="view-detail-button" href="film_detail.php?id=<?php echo $film['id']; ?>">View Detail</a>
                     </div>
                 </div>
             </div>
@@ -84,7 +81,7 @@ if ($result) {
 
       </div>
       <div class="button-wrapper">
-        <button class="third-button">View Full Catalog -></button>
+        <a class="third-button" href="catalog.php">View Full Catalog -></a>
       </div>
     </main>
 

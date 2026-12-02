@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       $insertQuery = "INSERT INTO Users (username, email, password, gender, dateOfBirth, role)
                       VAlUES ('$safeUsername', '$safeEmail', '$hashedPassword', '$safeGender', 'safeDoB', 'member')";
       if (mysqli_query($scann,$insertQuery)) {
-        $_SESSION['user_id'] = mysql_insert_id($scann);
+        $_SESSION['user_id'] = mysqli_insert_id($scann);
         $_SESSION['username'] = $safeUsername;
         $_SESSION['role'] = 'member';
 

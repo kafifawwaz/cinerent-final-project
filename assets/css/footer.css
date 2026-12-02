@@ -20,3 +20,8 @@
 .footer ul {
   list-style: none;
 }
+
+.footer li, p, address, a {
+  color: var(--text-secondary-color);
+  text-decoration: none;
+}

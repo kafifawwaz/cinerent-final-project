@@ -18,6 +18,7 @@
 button {
   border: none;
   cursor: pointer;
+  text-decoration: none;
 }
 
 body {
@@ -26,11 +27,21 @@ body {
   overflow-x: hidden;
 }
 
+.page-container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .primary-button {
   background-color: var(--accent);
   padding: 0.5rem 1.5rem;
   border-radius: 5px;
   color: var(--text-color);
+  text-decoration: none;
 }
 
 .secondary-button {
@@ -38,6 +49,7 @@ body {
   border-radius: 5px;
   color: var(--accent);
   background-color: var(--primary-bg);
+  text-decoration: none;
 }
 
 .third-button {
@@ -46,6 +58,7 @@ body {
   color: var(--text-color);
   background-color: var(--secondary-bg);
   border: 1px solid var(--border-color);
+  text-decoration: none;
 }
 
 .hero {
@@ -57,7 +70,6 @@ body {
   min-height: 40vh;
   padding: 20px;
   gap: 2rem;
-
   border-bottom: 1px solid var(--text-secondary-color);
 }
 
@@ -119,13 +131,24 @@ body {
   border: 1px solid var(--border-color);
   border-radius: 5px;
   background-color: var(--secondary-bg);
-  width: 220px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.movie img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 20px;
 }
 
 .movie-list {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 24px;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .movie-details {
@@ -181,10 +204,11 @@ body {
   padding: 0.25rem 0.75rem;
   border-radius: 5px;
   color: var(--text-color);
+  text-decoration: none;
 }
 
 .button-wrapper {
-  width: 100vw;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;

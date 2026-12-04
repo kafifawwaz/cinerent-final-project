@@ -3,28 +3,31 @@ body {
   justify-content: space-between;
   align-items: center;
   flex-direction: column;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
 }
 
 .register-wrap {
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100vw;
+  width: 100%;
+  padding: 32px 16px;
 }
 
 .registerForm {
   display: flex;
   flex-direction: column;
   background-color: var(--secondary-bg);
-  width: 33vw;
+  width: 100%;
+  max-width: 480px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 46px;
+  gap: 14px;
+  padding: 36px;
 }
 
 .input-wrap {
@@ -36,8 +39,9 @@ body {
 
 .wrap {
   display: flex;
+  flex-wrap: wrap;
   width: 100%;
-  gap: 24px;
+  gap: 16px;
 }
 
 .registerForm div {
@@ -50,19 +54,22 @@ body {
   flex-direction: row;
 }
 
+.registerForm .wrap .input-wrap {
+  flex: 1 1 180px;
+}
+
 .join {
   color: var(--text-secondary-color);
 }
 
-input {
-  background-color: var(--ternetray-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px;
-  color: var(--text-color);
+.error-message {
+  color: #ff5c4d;
+  font-size: 0.875rem;
 }
 
-select {
+.registerForm input,
+.registerForm select {
+  width: 100%;
   background-color: var(--ternetray-bg);
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -75,6 +82,6 @@ select {
   color: var(--accent);
 }
 
-.primary-button {
+.registerForm .primary-button {
   width: 100%;
 }

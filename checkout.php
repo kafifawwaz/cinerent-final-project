@@ -1,8 +1,7 @@
 <?php
-session_start();
 include './Config/database.php';
 
-if(isset($_SESSION['user_id'])) {
+if(!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
@@ -21,7 +20,7 @@ mysqli_stmt_execute($stmt);
 $cartItems = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
 
-if ($_SERVER["REQUET_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
     $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT);
     $allowedDurations = [3, 7, 14];
 
@@ -47,12 +46,12 @@ if ($_SERVER["REQUET_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
             mysqli_stmt_close($lockStmt);
 
             // calculate : tanggal pinjam n jatuh tempo nya
-            $borrowdDate = date('Y-m-d');
-            $jatuhTempo = date('Y-m-d', strtotime("+$duration days"));
+            $borrowedDate = date('Y-m-d');
+            $dueDate = date('Y-m-d', strtotime("+$duration days"));
             $status = 'borrowed';
 
             $rentalStmt = mysqli_prepare($scann, "INSERT INTO Rentals (userId, borrowDate, dueDate, status) VALUES (?, ?, ?, ?)");
-            mysqli_stmt_bind_param($rentalStmt, "isss", $user_id, $borrowDate, $dueDate, $status);
+            mysqli_stmt_bind_param($rentalStmt, "isss", $user_id, $borrowedDate, $dueDate, $status);
             mysqli_stmt_execute($rentalStmt);
             $rentalId = mysqli_insert_id($scann);
             mysqli_stmt_close($rentalStmt);
@@ -94,48 +93,54 @@ if ($_SERVER["REQUET_METHOD"] === "POST" && isset($_POST['confirm_checkout'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - CineRent</title>
+    <link rel="stylesheet" href="./assets/css/header.css">
+    <link rel="stylesheet" href="./assets/css/footer.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/checkout.css">
 </head>
 <body>
-    <h1>Checkout Confirmation</h1>
-    <a href="cart.php">&larr; Back to Cart</a>
+    <?php include './includes/header.php'; ?>
+    <main class="checkout-container">
+        <div class="checkout-header">
+            <h1>Checkout Confirmation</h1>
+            <a href="cart.php" class="back-link">&larr; Back to Cart</a>
+        </div>
 
-    <?php if (!empty($error)) { ?>
-        <p style="color: red;"><strong><?php echo htmlspecialchars($error); ?></strong></p>
-    <?php } ?>
+        <?php if (!empty($error)) { ?>
+            <div class="checkout-error"><?php echo htmlspecialchars($error); ?></div>
+        <?php } ?>
 
-    <?php if (count($cartItems) > 0) { ?>
-        <h3>Films to Rent (<?php echo count($cartItems); ?>)</h3>
-        <table border="1" cellpadding="8">
-            <tr>
-                <th>Poster</th>
-                <th>Title</th>
-                <th>Director</th>
-                <th>Release Year</th>
-            </tr>
-            <?php foreach ($cartItems as $item) { ?>
-                <tr>
-                    <td><img src="<?php echo htmlspecialchars($item['imageURL']); ?>" alt="" width="60"></td>
-                    <td><?php echo htmlspecialchars($item['title']); ?></td>
-                    <td><?php echo htmlspecialchars($item['director']); ?></td>
-                    <td><?php echo $item['releaseYear']; ?></td>
-                </tr>
-            <?php } ?>
-        </table>
+        <?php if (count($cartItems) > 0) { ?>
+            <h3 class="checkout-section-title">Films to Rent (<?php echo count($cartItems); ?>)</h3>
+            <div class="checkout-list">
+                <?php foreach ($cartItems as $item) { ?>
+                    <div class="checkout-item">
+                        <img class="checkout-item-poster" src="<?php echo htmlspecialchars($item['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($item['title']); ?>">
+                        <div class="checkout-item-info">
+                            <h3 class="checkout-item-title"><?php echo htmlspecialchars($item['title']); ?></h3>
+                            <p class="checkout-item-meta"><?php echo htmlspecialchars($item['director']); ?> &middot; <?php echo $item['releaseYear']; ?></p>
+                        </div>
+                    </div>
+                <?php } ?>
+            </div>
 
-        <br>
-        <form action="checkout.php" method="POST">
-            <label for="duration"><strong>Select Rental Duration:</strong></label>
-            <select name="duration" id="duration" required>
-                <option value="3">3 Days (Due: <?php echo date('Y-m-d', strtotime('+3 days')); ?>)</option>
-                <option value="7" selected>7 Days (Due: <?php echo date('Y-m-d', strtotime('+7 days')); ?>)</option>
-                <option value="14">14 Days (Due: <?php echo date('Y-m-d', strtotime('+14 days')); ?>)</option>
-            </select>
-            <br><br>
-            <button type="submit" name="confirm_checkout">Confirm & Rent Now</button>
-        </form>
-    <?php } else { ?>
-        <p>No items to checkout. <a href="catalog.php">Browse Catalog</a></p>
-    <?php } ?>
+            <form action="checkout.php" method="POST" class="checkout-form">
+                <label for="duration">Select Rental Duration</label>
+                <select name="duration" id="duration" required>
+                    <option value="3">3 Days (Due: <?php echo date('d M Y', strtotime('+3 days')); ?>)</option>
+                    <option value="7" selected>7 Days (Due: <?php echo date('d M Y', strtotime('+7 days')); ?>)</option>
+                    <option value="14">14 Days (Due: <?php echo date('d M Y', strtotime('+14 days')); ?>)</option>
+                </select>
+                <button type="submit" name="confirm_checkout" class="confirm-button">&#10003; Confirm &amp; Rent Now</button>
+            </form>
+        <?php } else { ?>
+            <div class="empty-checkout">
+                <p>No items to checkout.</p>
+                <a href="catalog.php" class="primary-button">Browse Catalog</a>
+            </div>
+        <?php } ?>
+    </main>
+    <?php include './includes/footer.php'; ?>
 </body>
 </html>
 

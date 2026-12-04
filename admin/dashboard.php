@@ -1,6 +1,5 @@
 <?php
-session_start();
-include '../Config/database.php';
+require_once __DIR__ . '/../Config/database.php';
 
 // cek login n mastiin role itu admin
 if (!isset($_SESSION['user_id'])) {
@@ -9,7 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $userId = (int) $_SESSION['user_id'];
-$role = mysql_prepare($scann, "SELECT username, role FROM Users WHERE id = ?");
+$role = mysqli_prepare($scann, "SELECT username, role FROM Users WHERE id = ?");
 mysqli_stmt_bind_param($role, "i", $userId);
 mysqli_stmt_execute($role);
 $userSekarang = mysqli_fetch_assoc(mysqli_stmt_get_result($role));
@@ -55,7 +54,9 @@ $filmResult = mysqli_query($scann, $filmQuery);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Cinerent=</title>
+    <title>Admin Dashboard - Cinerent</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     

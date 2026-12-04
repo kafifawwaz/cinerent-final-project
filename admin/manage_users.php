@@ -1,7 +1,5 @@
 <?php
-
-session_start();
-include '../Config/database.php';
+require_once __DIR__ . '/../Config/database.php';
 
 $message = "";
 
@@ -40,12 +38,18 @@ $total_users = mysqli_num_rows($result);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Users</title>
+    <title>Manage Users - CineRent</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
-    
-    <h1>Manage Users</h1>
-    <p><?php echo $total_users; ?> userd registered</p>
-
+    <main class="admin-container">
+        <div class="admin-header">
+            <div class="admin-header-text">
+                <h1>Manage Users</h1>
+                <p><?php echo $total_users; ?> users registered</p>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

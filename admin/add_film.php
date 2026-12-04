@@ -1,9 +1,8 @@
 <?php
-session_start();
-include '../Config/database.php';
+require_once __DIR__ . '/../Config/database.php';
 
 if(!isset($_SESSION['user_id'])) {
-    header("Locataion: ../login.php");
+    header("Location: ../login.php");
     exit;
 }
 
@@ -34,15 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     $description = trim($_POST['description'] ?? '');
     $imageURL = trim($_POST['imageURL'] ?? '');
 
-    if (empty($title) || !genreId || empty($director) || !$releaseYear || $stock === false || $stock < 0 || empty($imageURL)) {
+    if (empty($title) || !$genreId || empty($director) || !$releaseYear || $stock === false || $stock < 0 || empty($imageURL)) {
         $error = "All fields must be filled in";
     } else {
-        $statement = mysqli_prepare($scann, "INSERT INTO Films (genreId, title, description, director, releaseYear, stock,imageURL");
+        $statement = mysqli_prepare($scann, "INSERT INTO Films (genreId, title, description, director, releaseYear, stock,imageURL) VALUES (?, ?, ?, ?, ?, ?, ?)");
         mysqli_stmt_bind_param($statement, "isssiis", $genreId, $title, $description, $director, $releaseYear, $stock, $imageURL);
 
         if (mysqli_stmt_execute($statement)) {
             mysqli_stmt_close($statement);
-            header("Location: dashboard.php");
+            header("Location: manage_films.php");
             exit;
         } else {
             $error = "Failed to save file: " . mysqli_error($scann);
@@ -58,6 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Film - Cinerent Admin</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     

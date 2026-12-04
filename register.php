@@ -1,5 +1,5 @@
 <?php 
-session_start();
+
 include './Config/database.php';
 
 $error = '';
@@ -11,7 +11,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $password = $_POST['password'];
   $confirmPassword = $_POST['confirmPassword'];
   $gender = $_POST['gender'] ?? '';
-  $dateOfBirth = $_POST['dateOfBirth'];
+  $dateOfBirth = $_POST['dob'];
 
   if(empty($username) || empty($email) || empty($password) || empty($confirmPassword) || empty($gender) || empty($dateOfBirth)) {
     $error = "All fields are required";
@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $error = "The password does not match";
   } else if($gender !== 'Male' && $gender !== 'Female') {
     $error = "Choose gender";
-  } else if(strtotime($dateOfBirth) >= strtotime(date('Y-m-d'))) {
+  } else if( strtotime($dateOfBirth) === false || strtotime($dateOfBirth) >= strtotime(date('Y-m-d'))) {
     $error = "Date of birth must be dates from past";
   } else {
     // amankan user input sebelum query ke dabes
@@ -43,7 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
       $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
       $insertQuery = "INSERT INTO Users (username, email, password, gender, dateOfBirth, role)
-                      VAlUES ('$safeUsername', '$safeEmail', '$hashedPassword', '$safeGender', 'safeDoB', 'member')";
+                      VAlUES ('$safeUsername', '$safeEmail', '$hashedPassword', '$safeGender', '$safeDoB', 'member')";
       if (mysqli_query($scann,$insertQuery)) {
         $_SESSION['user_id'] = mysqli_insert_id($scann);
         $_SESSION['username'] = $safeUsername;
@@ -64,9 +64,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register - CInerent</title>
-  <link rel="stylesheet" href="./assets/css/register.css">
+  <title>Register - Cinerent</title>
   <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/register.css">
   <link rel="stylesheet" href="./assets/css/header.css">
   <link rel="stylesheet" href="./assets/css/footer.css">
 </head>
@@ -97,11 +97,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       <div class="wrap">
         <div class="input-wrap">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="Min. 8 characters" value>
+          <input type="password" id="password" name="password" placeholder="Min. 8 characters" >
         </div>
         <div class="input-wrap">
-          <label for="confirm_password">Confirm Password</label>
-          <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password"> 
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat password"> 
         </div>
       </div>
 
@@ -117,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         <div class="input-wrap">
           <label for="dob">Date of Birth</label>
-          <input type="date" name="dob" id="dob" value="<?php echo htmlspecialchars($dob ?? ''); ?>">
+          <input type="date" name="dob" id="dob" value="<?php echo htmlspecialchars($dateOfBirth ?? ''); ?>">
         </div>
       </div>  
 

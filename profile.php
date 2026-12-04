@@ -1,6 +1,5 @@
 <?php
 
-session_start();
 include './Config/database.php';
 
 if(!isset($_SESSION['user_id'])) {
@@ -85,60 +84,67 @@ $user = mysqli_fetch_assoc($result);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cinerent</title>
+    <link rel="stylesheet" href="./assets/css/header.css">
+    <link rel="stylesheet" href="./assets/css/footer.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/profile.css">
 </head>
 <body>
-    <h1>My Profile</h1>
-    <h2>Update Profile Info</h2>
+    <?php include './includes/header.php' ?>
+    <main class="page-container">
+        <h1>My Profile</h1>
+        <p>Manage your account information</p>
+        <h2>Update Profile Info</h2>
 
-    <form method ="POST">
+        <form method ="POST">
+            <div>
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username"
+                value="<?php echo htmlspecialchars($user['username']); ?>">
+                <p class="username-error-message">
+                    <?php echo $usernameError; ?>
+                </p>
+            </div>
 
-    <div>
-        <label for="username">Username</label>
-        <input type="text" name="username" id="username"
-        value="<?php echo htmlspecialchars($user['username']); ?>">
-        <p class="username-error-message">
-            <?php echo $usernameError; ?>
-        </p>
-    </div>
+            <div>
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email"
+                value="<?php echo htmlspecialchars($user['email']); ?>">
+                <p class="email-error-message">
+                    <?php echo $emailError; ?>
+                </p>
+            </div>
 
-    <div>
-        <label for="email">Email</label>
-        <input type="email" name="email" id="email"
-        value="<?php echo htmlspecialchars($user['email']); ?>">
-        <p class="email-error-message">
-            <?php echo $emailError; ?>
-        </p>
-    </div>
+            <div>
+                <label>Gender</label>
+                <div class ="radio-group">
 
-    <div>
-        <label>Gender</label>
-        <div class ="radio-group">
+                    <input type="radio" name="gender" id="male" value="Male"
+                    <?php if ($user['gender'] == 'Male') echo 'checked'; ?>>
+                    <label for="male">Male</label>
 
-            <input type="radio" name="gender" id="male" value="Male"
-            <?php if ($user['gender'] == 'Male') echo 'checked'; ?>>
-            <label for="male">Male</label>
+                    <input type="radio" name="gender" id="female" value="Female"
+                    <?php if ($user['gender'] == 'Female') echo 'checked'; ?>>
+                    <label for="female">Female</label>
+                </div>
+                <p class="error-message" id="gender-error">
+                    <?php echo $genderError; ?>
+                </p>
+            </div>
 
-            <input type="radio" name="gender" id="female" value="Female"
-            <?php if ($user['gender'] == 'Female') echo 'checked'; ?>>
-            <label for="female">Female</label>
-        </div>
-        <p class="error-message" id="gender-error">
-            <?php echo $genderError; ?>
-        </p>
-    </div>
+            <div>
+                <label for="dateOfBirth">Date Of Birth</label>
+                <input type="date" id="dateOfBirth" name="dateOfBirth"
+                value="<?php echo $user['dateOfBirth']; ?>">
+                <p class="error-message" id="DOB-error">
+                    <?php echo $dobError; ?>
+                </p>
+            </div>
 
-    <div>
-         <label for="dateOfBirth">Date Of Birth</label>
-         <input type="date" id="dateOfBirth" name="dateOfBirth"
-         value="<?php echo $user['dateOfBirth']; ?>">
-          <p class="error-message" id="DOB-error">
-            <?php echo $dobError; ?>
-          </p>
-    </div>
+            <button type="submit">Update Profile</button>
 
-    <button type="submit">Update Profile</button>
-
-    </form>
-    
+        </form>
+    </main>
+    <?php include './includes/footer.php' ?>
 </body>
 </html>

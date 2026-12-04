@@ -1,5 +1,4 @@
 <?php
-session_start();
 include './Config/database.php';
 
 // Auto login karna remember cookie by 'user-id' 
@@ -33,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     // validate klo input kosong
     if (empty($email) || empty($password)) {
-        $error = "Email and Password must be filed"; 
+        $error = "Email and Password must be filled"; 
     } else {
         $safeEmail = mysqli_real_escape_string($scann, $email);
         $query = "SELECT id, username, password, role FROM Users WHERE email = '$safeEmail' LIMIT 1";
@@ -85,7 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <div class="input-wrap">
             <label>Email</label>
-            <input type="email" name="email" placeholder="your@gmail.com" required><br><br>
+            <input type="email" name="email" placeholder="your@gmail.com" required>
         </div>
         <div class="input-wrap">
             <label>Password</label>

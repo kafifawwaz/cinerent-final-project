@@ -1,6 +1,5 @@
 <?php
 
-session_start();
 include './Config/database.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -22,17 +21,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         mysqli_stmt_close($stockStmt);
 
         if ($filmData && $filmData['stock'] > 0) {
-            $checkStmt = mysqli_prepare($scann, "SELECT filmdId FROM CartItems WHERE userId = ?");
+            $checkStmt = mysqli_prepare($scann, "SELECT filmId FROM CartItems WHERE userId = ? AND filmId = ?");
             mysqli_stmt_bind_param($checkStmt, "ii", $user_id, $filmId);
             mysqli_stmt_execute($checkStmt);
             $cartResult = mysqli_stmt_get_result($checkStmt);
 
             if (mysqli_num_rows($cartResult) == 0) {
                 $insertStmt = mysqli_prepare($scann, "INSERT INTO CartItems (userId, filmId) VALUES (?, ?)");
-                mysqli_stmt_execute($insertStmt);
+                mysqli_stmt_bind_param($insertStmt, "ii", $user_id, $filmId);
                 mysqli_stmt_execute($insertStmt);
                 mysqli_stmt_close($insertStmt);
-                $message = "FIlm added to cart.";
+                $message = "Film added to cart.";
             } else {
                 $message = "Film is already in your cart.";
             }
@@ -53,12 +52,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 $cartQuery = "SELECT Films.id, Films.title, Films.director, Films.releaseYear, Films.stock, Films.imageURL, Genre.name AS genreName, CartItems.addedDate
             FROM CartItems
-            JOIN Fims ON CartItems.filmId = Films.id
+            JOIN Films ON CartItems.filmId = Films.id
             JOIN Genre ON Films.genreId = Genre.id
             WHERE CartItems.userId = ?";
 $stmt = mysqli_prepare($scann, $cartQuery);
 mysqli_stmt_bind_param($stmt, "i", $user_id);
-$cartItems = mysqli_fetch_all(mysqli_stmt_get_result($stmt, MYSQLI_ASSOC));
+mysqli_stmt_execute($stmt);
+$cartItems = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
 ?> 
 <!DOCTYPE html>
@@ -67,46 +67,71 @@ mysqli_stmt_close($stmt);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Cart - CineRent</title>
+    <link rel="stylesheet" href="./assets/css/header.css">
+    <link rel="stylesheet" href="./assets/css/footer.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/cart.css">
 </head>
 <body>
-    <h1>My Cart</h1>
-    <a href="catalog.php">&larr; Continue Browsing</a>
+    <?php include './includes/header.php'; ?>
+    <main class="cart-container">
+        <div class="cart-header">
+            <h1>My Cart</h1>
+            <p><?php echo count($cartItems); ?> <?php echo count($cartItems) === 1 ? 'film' : 'films'; ?> ready to rent</p>
+        </div>
 
-    <?php if (!empty($message)) { ?>
-        <p><strong><?php echo htmlspecialchars($message); ?> </strong></p>
-    <?php } ?>
+        <?php if (!empty($message)) { ?>
+            <div class="cart-message"><?php echo htmlspecialchars($message); ?></div>
+        <?php } ?>
 
-    <?php if (count($cartItems) > 0) { ?>
-        <table border = "1" cellpadding = "8">
-            <tr>
-                <th>Poster</th>
-                <th>Title</th>
-                <th>Genre</th>
-                <th>Release Year</th>
-                <th>Stock</th>
-                <th>Action</th>
-            </tr>
-            <?php foreach ($cartItems as $item) { ?>
-                <tr>
-                    <td><img src="<?php echo htmlspecialchars($item['imageURL']); ?>" alt="" width="60"></td>
-                    <td><?php echo htmlspecialchars($item['title']); ?></td>
-                    <td><?php echo htmlspecialchars($item['genreName']); ?></td>
-                    <td><?php echo $item['releaseYear']; ?></td>
-                    <td><?php echo $item['stock']; ?></td>
-                    <td>
+        <?php if (count($cartItems) > 0) { ?>
+            <div class="cart-list">
+                <?php foreach ($cartItems as $item) { ?>
+                    <div class="cart-item">
+                        <div class="cart-item-left">
+                            <img class="cart-item-poster" src="<?php echo htmlspecialchars($item['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($item['title']); ?>">
+                            <div class="cart-item-info">
+                                <h3 class="cart-item-title"><?php echo htmlspecialchars($item['title']); ?></h3>
+                                <p class="cart-item-meta"><?php echo htmlspecialchars($item['genreName']); ?> &middot; <?php echo htmlspecialchars($item['director']); ?></p>
+                                <?php if ($item['stock'] <= 0) { ?>
+                                    <span class="cart-item-stock stock-out">Out of stock</span>
+                                <?php } else if ($item['stock'] <= 3) { ?>
+                                    <span class="cart-item-stock stock-low">Low stock (<?php echo $item['stock']; ?>)</span>
+                                <?php } else { ?>
+                                    <span class="cart-item-stock stock-available">&#10003; Available</span>
+                                <?php } ?>
+                            </div>
+                        </div>
                         <form action="cart.php" method="POST">
                             <input type="hidden" name="filmId" value="<?php echo $item['id']; ?>">
-                            <button type="submit" name="remove_from_cart">Remove</button>
+                            <button type="submit" name="remove_from_cart" class="primary-button">Remove</button>
                         </form>
-                    </td>
-                </tr>
-            <?php } ?>
-        </table>
+                    </div>
+                <?php } ?>
+            </div>
 
-        <br>
-        <a href="checkout.php"><button type="button">Proceed to Checkout</button></a>
-    <?php } else { ?>
-        <p>Your cart is empty.</p>
-    <?php } ?>
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span class="summary-label">Items in cart</span>
+                    <span class="summary-value"><?php echo count($cartItems); ?></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Rental period</span>
+                    <span class="summary-value">7 days</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Due date</span>
+                    <span class="summary-value"><?php echo date('d M Y', strtotime('+7 days')); ?></span>
+                </div>
+                <a href="checkout.php" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</a>
+            </div>
+        <?php } else { ?>
+            <div class="empty-cart">
+                <p>Your cart is empty.</p>
+                <a href="catalog.php" class="browse-button">Browse Films</a>
+            </div>
+        <?php } ?>
+    </main>
+    <?php include './includes/footer.php'; ?>
 </body>
 </html>

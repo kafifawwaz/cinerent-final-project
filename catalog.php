@@ -7,7 +7,7 @@ $result = mysqli_query($scann, $query);
 
 $totalTitles = $result ? mysqli_num_rows($result) : 0;
 
-$queryGenre = "SELECT * FROM genre";
+$queryGenre = "SELECT * FROM Genre";
 $resultGenre = mysqli_query($scann, $queryGenre);
 
 
@@ -66,22 +66,22 @@ $resultGenre = mysqli_query($scann, $queryGenre);
                 <div class="movie">
                     <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">                <div class="movie-details">
                     <div class="genre-list">
-                        <span class="genre">Sci-Fi</span>
+                        <span class="genre"><?php echo htmlspecialchars($film['genreName']); ?></span>
                     </div>
                     <div class="movie-title-wrapper">
                         <h3 class="movie-title"><?php echo htmlspecialchars($film['title'])?></h3>
-                        <span class="movie-year"><?php echo htmlspecialchars($film['releaseYear'])?></span>
+                        <span class="movie-year"><?php echo htmlspecialchars($film['releaseYear']) . " - " . htmlspecialchars($film["director"])?></span>
                     </div>
 
                     <div class="movie-info">
                         <div class="movie-stock">
                             <?php 
                                 if ($film['stock'] <= 0) {
-                                    echo 'Not available';
+                                    echo htmlspecialchars('Not available');
                                 } else if ($film['stock'] <= 3) {
-                                    echo "Low Stock (" . $film['stock'] . ")";
+                                    echo htmlspecialchars("Low Stock (" . $film['stock'] . ")");
                                 } else {
-                                    echo "Available (" . $film['stock'] . ")";
+                                    echo htmlspecialchars("Available (" . $film['stock'] . ")");
                                 }
                             ?>
                         </div>

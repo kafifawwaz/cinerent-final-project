@@ -1,18 +1,19 @@
 .navbar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   background-color: var(--primary-bg);
   color: var(--text-color);
   flex-direction: row;
-
-  padding: 1rem;
-  width: 100vw;
+  padding: 1rem 2rem;
+  width: 100%;
   border-bottom: 3px solid var(--accent);
 }
 
 .navbar-inner {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-direction: row;
   gap: 2rem;
 }
@@ -30,4 +31,20 @@
 .navbar a {
   text-decoration: none;
   color: var(--text-color);
+}
+
+/* .navbar a.secondary-button {
+  color: var(--accent);
+} */
+
+.navbar a.primary-button {
+  color: var(--text-color);
+}
+
+.navbar a.secondary-button:hover {
+  color: var(--accent);
+}
+
+.navbar a.primary-button:hover {
+  opacity: 0.9;
 }

@@ -19,7 +19,7 @@ if ($result) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Cinerent</title>
     <link rel="stylesheet" href="./assets/css/style.css" />
     <link rel="stylesheet" href="./assets/css/header.css">
     <link rel="stylesheet" href="./assets/css/footer.css">
@@ -54,7 +54,7 @@ if ($result) {
             <div class="movie">
                     <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">                <div class="movie-details">
                     <div class="genre-list">
-                        <span class="genre">Sci-Fi</span>
+                        <span class="genre"><?php echo htmlspecialchars($film['genreName']); ?></span>
                     </div>
                     <div class="movie-title-wrapper">
                         <h3 class="movie-title"><?php echo htmlspecialchars($film['title'])?></h3>

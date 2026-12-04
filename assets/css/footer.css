@@ -3,25 +3,40 @@
   justify-content: space-around;
   align-items: start;
   flex-direction: row;
-  width: 100vw;
+  flex-wrap: wrap;
+  gap: 2rem;
+  width: 100%;
   border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
   padding: 3rem;
 }
 
 .footer div {
-  width: 25vw;
+  flex: 1 1 200px;
+  max-width: 320px;
   display: flex;
   justify-content: start;
   align-items: start;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
 .footer ul {
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
-.footer li, p, address, a {
+.footer li,
+.footer p,
+.footer address,
+.footer a {
   color: var(--text-secondary-color);
   text-decoration: none;
+  font-style: normal;
+}
+
+.footer a:hover {
+  color: var(--text-color);
 }

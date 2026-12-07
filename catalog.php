@@ -1,22 +1,18 @@
 <?php
 include './Config/database.php';
 
-// fitur search filter (judul / sutradara, genre dan sorting -> pake titleAscending dan titleDescending
-// pake method GET
-
+// Fitur search filter (judul / sutradara), genre, dan sorting -> titleAscending & titleDescending
 $search = trim($_GET['search'] ?? '');
 $genreFilter = filter_input(INPUT_GET, 'genre', FILTER_VALIDATE_INT);
 $sort = $_GET['sort'] ?? 'titleAscending';
 
-// Variable nampung syarat dari WHERE
+// Variable penampung syarat WHERE, nilai parameter, dan tipe data
 $kondisiFilter = [];
-// Variable nampung nilai asli 
 $nilaiFilter = [];
-// nampung tipe data
 $tipeData = '';
 
-if ($search != '') {
-    $kondisiFilter[] = "(Films.title LIKE ? OR Films.director LIKE? ?)";
+if ($search !== '') {
+    $kondisiFilter[] = "(Films.title LIKE ? OR Films.director LIKE ?)";
     $searchFilter = '%' . $search . '%';
     $nilaiFilter[] = $searchFilter;
     $nilaiFilter[] = $searchFilter;
@@ -25,15 +21,15 @@ if ($search != '') {
 
 if ($genreFilter) {
     $kondisiFilter[] = "Films.genreId = ?";
-    $nilaiFilter[] = $searchFilter;
+    $nilaiFilter[] = $genreFilter;
     $tipeData .= 'i';
 }
 
 $orderBy = ($sort === 'titleDescending') ? "Films.title DESC" : "Films.title ASC";
 
 $query = "SELECT Films.*, Genre.name AS genreName
-        FROM Films
-        JOIN Genre ON Films.genreId = Genre.id";
+          FROM Films
+          JOIN Genre ON Films.genreId = Genre.id";
 if (count($kondisiFilter) > 0) {
     $query .= " WHERE " . implode(" AND ", $kondisiFilter);
 }
@@ -44,7 +40,7 @@ if (count($nilaiFilter) > 0) {
     mysqli_stmt_bind_param($statement, $tipeData, ...$nilaiFilter);
 }
 mysqli_stmt_execute($statement);
-$hasil = mysqli_stmt_get_result($stmt);
+$hasil = mysqli_stmt_get_result($statement);
 $films = $hasil ? mysqli_fetch_all($hasil, MYSQLI_ASSOC) : [];
 mysqli_stmt_close($statement);
 
@@ -52,7 +48,6 @@ $totalJudul = count($films);
 
 $queryGenre = "SELECT * FROM Genre ORDER BY name ASC";
 $hasilGenre = mysqli_query($scann, $queryGenre);
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -70,8 +65,8 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
 
     <main class="page-container">
         <div class="header">
-            <h1> Film Catalog</h1>
-            <p><?php echo htmlspecialchars((string) $totalTitles); ?> titles found</p>
+            <h1>Film Catalog</h1>
+            <p><?php echo htmlspecialchars((string) $totalJudul); ?> titles found</p>
         </div>
     
         <form method="GET" action="catalog.php" class="filter">
@@ -83,7 +78,7 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
                 <label for="genre">Genre</label>
                 <select name="genre" id="genre">
                     <option value="">All Genres</option>
-                    <?php while ($genre = mysqli_fetch_assoc($resultGenre)) { ?>
+                    <?php while ($genre = mysqli_fetch_assoc($hasilGenre)) { ?>
                         <option value="<?php echo $genre['id']; ?>" <?php echo ($genreFilter == $genre['id']) ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($genre['name']); ?>
                         </option>
@@ -102,9 +97,7 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
         </form>
     
         <div class="movie-list">
-            <?php
-                foreach ($films as $film) {
-            ?>
+            <?php foreach ($films as $film) { ?>
                 <div class="movie">
                     <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
                     <div class="movie-details">
@@ -138,4 +131,3 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
     <?php include './includes/footer.php'; ?>
 </body>
 </html>
-

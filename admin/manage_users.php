@@ -46,7 +46,7 @@ $total_users = mysqli_num_rows($result);
     <main class="admin-container">
         <div class="admin-header">
             <div class="admin-header-text">
-                <h1>Manage Users</h1>
+                <h1>👥 Manage Users</h1>
                 <p><?php echo $total_users; ?> users registered</p>
             </div>
         </div>

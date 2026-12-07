@@ -1,7 +1,5 @@
 <?php
-
-session_start();
-include '../Config/database.php';
+require_once __DIR__ . '/../Config/database.php';
 
 $message = "";
 $form_genre_name = "";
@@ -146,75 +144,72 @@ $result = mysqli_query($scann, $query);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Genres</title>
+    <title>Manage Genres - CineRent</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
-    
-    <h1>Manage Genres</h1>
+    <main class="admin-container">
+        <div class="admin-header">
+            <div class="admin-header-text">
+                <h1>Manage Genres</h1>
+            </div>
+        </div>
 
-    <?php if ($edit_genre !== null) { ?>
-        
-        <h2>Edit Genre</h2>
-        
-    <?php } else { ?>
-
-       <h2>Add Genre</h2>
-
-    <?php } ?>
-
-    
-    <form method="POST">
-
-        <label>Genre Name</label>
-        <input type="text" name="genre_name" Placeholder="Enter genre name" maxlength="30" value="<?php echo htmlspecialchars($form_genre_name, ENT_QUOTES, 'UTF-8'); ?>">
-        
-        <?php if ($edit_genre !== null) { ?>
-
-            <input type="hidden" name="genre_id" value="<?php echo $edit_genre['id']; ?>">
-            <button type="submit" name="update_genre">Update Genre</button>
-            <a href="manage_genres.php">Cancel</a>
-
-        <?php } else { ?>
-
-            <button type="submit" name="add_genre">Add Genre</button>
-
+        <?php if (!empty($message)) { ?>
+            <div class="admin-error"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php } ?>
 
-    </form>
+        <div class="genres-layout">
+            <div class="genres-form-col">
+                <form method="POST" class="admin-form-card">
+                    <h2><?php echo $edit_genre !== null ? 'Edit Genre' : 'Add Genre'; ?></h2>
+                    <div class="admin-form-group">
+                        <label>Genre Name</label>
+                        <input type="text" name="genre_name" placeholder="Max 30 characters" maxlength="30" value="<?php echo htmlspecialchars($form_genre_name, ENT_QUOTES, 'UTF-8'); ?>">
+                    </div>
+                    <div class="admin-form-actions">
+                        <?php if ($edit_genre !== null) { ?>
+                            <input type="hidden" name="genre_id" value="<?php echo $edit_genre['id']; ?>">
+                            <button type="submit" name="update_genre" class="primary-button">Update Genre</button>
+                            <a href="manage_genres.php" class="third-button">Cancel</a>
+                        <?php } else { ?>
+                            <button type="submit" name="add_genre" class="primary-button">Add Genre</button>
+                        <?php } ?>
+                    </div>
+                </form>
+            </div>
 
-    <p>
-        <?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
-    </p>
+            <div class="genres-table-col">
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <tr>
+                            <th>#</th>
+                            <th>Genre Name</th>
+                            <th>Films</th>
+                            <th>Actions</th>
+                        </tr>
 
-    <h2>Genres List</h2>
-    <table border="1">
-
-        <tr>
-            <th>ID</th>
-            <th>Genre Name</th>
-            <th>Total Films</th>
-            <th>Actions</th>
-        </tr>
-
-        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-            <tr>
-                <td><?php echo $row['id']; ?></td>
-                <td><?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                <td><?php echo $row['total_films']; ?></td>
-
-                <td>
-                    <a href="manage_genres.php?edit=<?php echo $row['id']; ?>">Edit</a>
-                    
-                    <form method="POST" style="display: inline;">
-                        <input type="hidden" name="genre_id" value="<?php echo $row['id']; ?>">
-                        <button type="submit" name="delete_genre" onclick="return confirm('Are you sure you want to delete this genre?');">Delete</button>
-                    </form>
-
-                </td>
-            </tr>
-        <?php } ?>
-            
-    </table>
-
+                        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                            <tr>
+                                <td><?php echo $row['id']; ?></td>
+                                <td><?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td class="cell-subtext"><?php echo $row['total_films']; ?> films</td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="manage_genres.php?edit=<?php echo $row['id']; ?>" class="edit-button">Edit</a>
+                                        <form method="POST" style="display: inline;">
+                                            <input type="hidden" name="genre_id" value="<?php echo $row['id']; ?>">
+                                            <button type="submit" name="delete_genre" class="delete-button" onclick="return confirm('Are you sure you want to delete this genre?');">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

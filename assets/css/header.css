@@ -31,6 +31,14 @@
 .navbar a {
   text-decoration: none;
   color: var(--text-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar a:hover {
+  color: var(--accent);
 }
 
 /* .navbar a.secondary-button {
@@ -47,4 +55,27 @@
 
 .navbar a.primary-button:hover {
   opacity: 0.9;
+}
+
+.role {
+  padding: 4px 8px 4px 8px;
+  border-radius: 100px;
+  background-color: var(--accent);
+  text-transform: capitalize;
+}
+
+.navbar li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-count {
+  background-color: var(--accent);
+  border-radius: 100px;
+  min-width: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

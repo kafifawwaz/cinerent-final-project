@@ -1,47 +1,46 @@
 <?php
 
-require_once __DIR__ . '/../Config/database.php';
+require_once 'auth_check.php';
 
-$query = "SELECT Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status, GROUP_CONCAT(Films.title SEPARATOR ', ') AS film_list
-FROM Rentals
-
-JOIN Users
-ON Rentals.userId = Users.id
-          
-LEFT JOIN RentalDetails
-ON Rentals.id = RentalDetails.rentalId
-
-LEFT JOIN Films
-ON RentalDetails.filmId = Films.id
-
-GROUP BY Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status
-
-ORDER BY Rentals.id";
+$query = "SELECT Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, 
+        Rentals.status, GROUP_CONCAT(Films.title SEPARATOR ', ') AS film_list
+        FROM Rentals
+        JOIN Users
+        ON Rentals.userId = Users.id
+        LEFT JOIN RentalDetails
+        ON Rentals.id = RentalDetails.rentalId
+        LEFT JOIN Films
+        ON RentalDetails.filmId = Films.id
+        GROUP BY Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status
+        ORDER BY Rentals.id";
 
 $result = mysqli_query($scann, $query);
 if (!$result) {
     die("Query Failed: " . mysqli_error($scann));       
 }
 $total_rentals = mysqli_num_rows($result);
-
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Rentals - CineRent</title>
+    <link rel="stylesheet" href="../assets/css/header.css">
+    <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
+    <?php include '../includes/header.php'; ?>
+
     <main class="admin-container">
         <div class="admin-header">
             <div class="admin-header-text">
                 <h1>Manage Rentals</h1>
                 <p><?php echo $total_rentals; ?> total transactions</p>
             </div>
+            <a href="dashboard.php" class="secondary-button">&larr; Dashboard</a>
         </div>
 
         <div class="admin-table-wrap">
@@ -62,7 +61,7 @@ $total_rentals = mysqli_num_rows($result);
                         $films = !empty($row['film_list']) ? explode(', ', $row['film_list']) : [];
                     ?>
                     <tr>
-                        <td><?php echo $row['id']; ?></td>
+                        <td><?php echo (int) $row['id']; ?></td>
                         <td>
                             <strong><?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8'); ?></strong>
                             <div class="cell-subtext"><?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?></div>
@@ -87,5 +86,7 @@ $total_rentals = mysqli_num_rows($result);
             </table>
         </div>
     </main>
+
+    <?php include '../includes/footer.php'; ?>
 </body>
 </html>

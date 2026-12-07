@@ -8,17 +8,13 @@ $user = 'root';
 $pass = "";
 $db = 'cinerent';
 
-$scann = mysqli_connect($host,$user,$pass,$db);
+$scann = mysqli_connect($host, $user, $pass, $db);
 
 if (!$scann) {
-    die("Connection Failed: ". mysqli_connect_error());
+    die("Connection Failed: " . mysqli_connect_error());
 }
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-if (!isset($_SESSION['user_id']) && isset9($_COOKIE['user_id'])) {
+if (!isset($_SESSION['user_id']) && isset($_COOKIE['user_id'])) {
     $cookieUserId = (int) $_COOKIE['user_id'];
     if ($cookieUserId > 0) {
         $cookieStatement = mysqli_prepare($scann, "SELECT id, username, role FROM Users WHERE id = ?");

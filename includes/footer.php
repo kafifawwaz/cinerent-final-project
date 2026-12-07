@@ -12,10 +12,10 @@ $basePath = $basePath ?? ((strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false)
       <div>
         <h3>QUICK LINKS</h3>
         <ul>
-          <li><a href="index.php">Home</a></li>
-          <li><a href="catalog.php">Film Catalog</a></li>
-          <li><a href="login.php">Login</a></li>
-          <li><a href="register.php">Register</a></li>
+          <li><a href="<?php echo $basePath; ?>index.php">Home</a></li>
+          <li><a href="<?php echo $basePath; ?>catalog.php">Film Catalog</a></li>
+          <li><a href="<?php echo $basePath; ?>login.php">Login</a></li>
+          <li><a href="<?php echo $basePath; ?>register.php">Register</a></li>
         </ul>
       </div>
       <div>

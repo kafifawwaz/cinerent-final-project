@@ -1,0 +1,356 @@
+.admin-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-header-text p {
+    color: var(--text-secondary-color);
+    font-size: 0.9rem;
+}
+
+.admin-header h1 span {
+    color: var(--accent);
+}
+
+.admin-message {
+    padding: 12px 16px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.admin-error {
+    padding: 12px 16px;
+    background-color: rgba(201, 42, 28, 0.15);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: #ff5c4d;
+    font-size: 0.9rem;
+}
+
+/* Dashboard stats & quick access (Figure 13) */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 16px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.stat-number {
+    color: var(--accent);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.quick-access-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 16px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.quick-access-card:hover {
+    border-color: var(--accent);
+}
+
+.quick-access-card span {
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+/* Filter bar for Manage Films (Figure 14) */
+.admin-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.admin-filter input {
+    flex: 2 1 240px;
+    height: 40px;
+    padding: 0 12px;
+    background-color: var(--ternetray-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.admin-filter select {
+    flex: 1 1 160px;
+    height: 40px;
+    padding: 0 12px;
+    background-color: var(--ternetray-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.admin-filter button,
+.admin-filter a {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Tables (Figures 14, 17, 18, 19) */
+.admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th {
+    padding: 14px 16px;
+    color: var(--text-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-table td {
+    padding: 14px 16px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    border-bottom: 1px solid #2a2a2a;
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-poster {
+    width: 44px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+}
+
+.cell-subtext {
+    color: var(--text-secondary-color);
+    font-size: 0.8rem;
+}
+
+.film-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.film-chip {
+    padding: 3px 8px;
+    background-color: var(--ternetray-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-color);
+}
+
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-button {
+    padding: 5px 12px;
+    background-color: var(--ternetray-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+.delete-button {
+    padding: 5px 12px;
+    background-color: var(--accent);
+    color: var(--text-color);
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+/* Status & role badges */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-admin {
+    background-color: var(--accent);
+    color: var(--text-color);
+}
+
+.badge-member {
+    background-color: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.badge-active {
+    color: #2ecc71;
+    font-weight: 600;
+}
+
+.badge-returned {
+    color: var(--text-secondary-color);
+    font-weight: 600;
+}
+
+/* Forms (Figures 15, 16, 17) */
+.admin-form-card {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-form-card h2 {
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+
+.admin-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-form-group label {
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+.admin-form-group input,
+.admin-form-group select,
+.admin-form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: var(--ternetray-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.admin-form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.admin-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.admin-form-row .admin-form-group {
+    flex: 1 1 200px;
+}
+
+.admin-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Manage Genres two-column layout (Figure 17) */
+.genres-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.genres-form-col {
+    flex: 1 1 260px;
+    max-width: 340px;
+}
+
+.genres-form-col .admin-form-card {
+    max-width: 100%;
+    margin: 0;
+}
+
+.genres-table-col {
+    flex: 2 1 480px;
+}

@@ -1,7 +1,6 @@
 <?php
 
-session_start();
-include '../Config/database.php';
+require_once __DIR__ . '/../Config/database.php';
 
 $query = "SELECT Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status, GROUP_CONCAT(Films.title SEPARATOR ', ') AS film_list
 FROM Rentals
@@ -32,43 +31,61 @@ $total_rentals = mysqli_num_rows($result);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Rentals</title>
+    <title>Manage Rentals - CineRent</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
-    
-    <h1>Manage Rentals</h1>
-    <p><?php echo $total_rentals; ?> total transactions</p>
-    <table border="1">
+    <main class="admin-container">
+        <div class="admin-header">
+            <div class="admin-header-text">
+                <h1>Manage Rentals</h1>
+                <p><?php echo $total_rentals; ?> total transactions</p>
+            </div>
+        </div>
 
-        <tr>
-            <th>ID</th>
-            <th>Member</th>
-            <th>Films</th>
-            <th>Borrow Date</th>
-            <th>Due Date</th>
-            <th>Return Date</th>
-            <th>Status</th>
-        </tr>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <tr>
+                    <th>ID</th>
+                    <th>Member</th>
+                    <th>Films</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                </tr>
 
-        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-
-            <tr>
-                <td><?php echo $row['id']; ?></td>
-                <td>
-                    <?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8'); ?>
-                    <br>
-                    <?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?>
-                </td>
-                <td><?php echo htmlspecialchars($row['film_list'] ?? '' , ENT_QUOTES, 'UTF-8'); ?></td>
-                <td><?php echo $row['borrowDate'] ? date('d M Y', strtotime($row['borrowDate'])) : '-'; ?></td>
-                <td><?php echo $row['dueDate'] ? date('d M Y', strtotime($row['dueDate'])) : '-'; ?></td>
-                <td><?php echo $row['returnDate'] ? date('d M Y', strtotime($row['returnDate'])) : '-'; ?></td>
-                <td><?php echo htmlspecialchars($row['status'], ENT_QUOTES, 'UTF-8'); ?></td>
-            </tr>
-
-        <?php } ?>
-
-    </table>
-
+                <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                    <?php
+                        $isReturned = strtolower($row['status']) === 'returned';
+                        $films = !empty($row['film_list']) ? explode(', ', $row['film_list']) : [];
+                    ?>
+                    <tr>
+                        <td><?php echo $row['id']; ?></td>
+                        <td>
+                            <strong><?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                            <div class="cell-subtext"><?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        </td>
+                        <td>
+                            <div class="film-chips">
+                                <?php foreach ($films as $filmTitle) { ?>
+                                    <span class="film-chip"><?php echo htmlspecialchars($filmTitle, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php } ?>
+                            </div>
+                        </td>
+                        <td><?php echo $row['borrowDate'] ? date('d M Y', strtotime($row['borrowDate'])) : '-'; ?></td>
+                        <td><?php echo $row['dueDate'] ? date('d M Y', strtotime($row['dueDate'])) : '-'; ?></td>
+                        <td><?php echo $row['returnDate'] ? date('d M Y', strtotime($row['returnDate'])) : '-'; ?></td>
+                        <td>
+                            <span class="<?php echo $isReturned ? 'badge-returned' : 'badge-active'; ?>">
+                                <?php echo $isReturned ? 'Returned' : 'Active'; ?>
+                            </span>
+                        </td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+    </main>
 </body>
 </html>

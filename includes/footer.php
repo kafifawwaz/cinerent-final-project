@@ -1,3 +1,6 @@
+<?php
+$basePath = $basePath ?? ((strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false) ? '../' : '');
+?>
     <footer class="footer">
       <div>
         <h1>CineRent</h1>

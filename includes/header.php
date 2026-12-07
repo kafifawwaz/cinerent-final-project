@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../Config/database.php';
 
+$basePath = (strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false) ? '../' : '';
+
 if (isset($_SESSION['user_id'])) {
   $navUserId = (int) $_SESSION['user_id'];
   $navStmt = mysqli_prepare($scann, "SELECT username, role FROM Users WHERE id = ?");

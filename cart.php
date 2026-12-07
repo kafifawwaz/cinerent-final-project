@@ -8,47 +8,52 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id =(int)$_SESSION['user_id'];
-$message = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $filmId = filter_input(INPUT_POST, 'filmId', FILTER_VALIDATE_INT);
 
     if(isset($_POST['add_to_cart']) && $filmId) {
-        $stockStmt = mysqli_prepare($scann, "SELECT stock FROM Films WHERE id = ?");
-        mysqli_stmt_bind_param($stockStmt, "i", $filmId);
-        mysqli_stmt_execute($stockStmt);
-        $filmData = mysqli_fetch_assoc(mysqli_stmt_get_result($stockStmt));
+        $stockStatement = mysqli_prepare($scann, "SELECT stock FROM Films WHERE id = ?");
+        mysqli_stmt_bind_param($stockStatement, "i", $filmId);
+        mysqli_stmt_execute($stockStatement);
+        $filmData = mysqli_fetch_assoc(mysqli_stmt_get_result($stockStatement));
         mysqli_stmt_close($stockStmt);
 
         if ($filmData && $filmData['stock'] > 0) {
-            $checkStmt = mysqli_prepare($scann, "SELECT filmId FROM CartItems WHERE userId = ? AND filmId = ?");
-            mysqli_stmt_bind_param($checkStmt, "ii", $user_id, $filmId);
-            mysqli_stmt_execute($checkStmt);
-            $cartResult = mysqli_stmt_get_result($checkStmt);
+            $checkStatement = mysqli_prepare($scann, "SELECT filmId FROM CartItems WHERE userId = ? AND filmId = ?");
+            mysqli_stmt_bind_param($checkStatement, "ii", $user_id, $filmId);
+            mysqli_stmt_execute($checkStatement);
+            $cartResult = mysqli_stmt_get_result($checkStatement);
 
             if (mysqli_num_rows($cartResult) == 0) {
-                $insertStmt = mysqli_prepare($scann, "INSERT INTO CartItems (userId, filmId) VALUES (?, ?)");
-                mysqli_stmt_bind_param($insertStmt, "ii", $user_id, $filmId);
-                mysqli_stmt_execute($insertStmt);
-                mysqli_stmt_close($insertStmt);
-                $message = "Film added to cart.";
+                $insertStatement = mysqli_prepare($scann, "INSERT INTO CartItems (userId, filmId) VALUES (?, ?)");
+                mysqli_stmt_bind_param($insertStatement, "ii", $user_id, $filmId);
+                mysqli_stmt_execute($insertStatement);
+                mysqli_stmt_close($insertStatement);
+                $_SESSION['cart_message'] = "Film added to cart.";
             } else {
-                $message = "Film is already in your cart.";
+                $_SESSION['cart_message'] = "Film is already in your cart.";
             }
-            mysqli_stmt_close($checkStmt);
+            mysqli_stmt_close($checkStatement);
         } else {
-            $message = "Film is out of stock";
+            $_SESSION['cart_message'] = "Film is out of stock";
         }
     }
 
     if (isset($_POST['remove_from_cart']) && $filmId) {
-        $delStmt = mysqli_prepare($scann, "DELETE FROM CartItems WHERE userId = ? AND filmId = ?");
-        mysqli_stmt_bind_param($delStmt, "ii", $user_id, $filmId);
-        mysqli_stmt_execute($delStmt);
-        mysqli_stmt_close($delStmt);
+        $delStatement = mysqli_prepare($scann, "DELETE FROM CartItems WHERE userId = ? AND filmId = ?");
+        mysqli_stmt_bind_param($delStatement, "ii", $user_id, $filmId);
+        mysqli_stmt_execute($delStatement);
+        mysqli_stmt_close($delStatement);
         $message = "Film removed from cart.";
     }
+
+    header("Location: cart.php");
+    exit;
 }
+
+$messge = $_SESSION['cart_message'] ?? '';
+unset($_SESSION['cart_message']);
 
 $cartQuery = "SELECT Films.id, Films.title, Films.director, Films.releaseYear, Films.stock, Films.imageURL, Genre.name AS genreName, CartItems.addedDate
             FROM CartItems
@@ -60,6 +65,14 @@ mysqli_stmt_bind_param($stmt, "i", $user_id);
 mysqli_stmt_execute($stmt);
 $cartItems = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
+
+$kehabisanStok = false;
+foreach ($cartItems as $itm) {
+    if ((Int) $item['stock'] <= 0) {
+        $kehabisanStok = true;
+        break;
+    }
+}
 ?> 
 <!DOCTYPE html>
 <html lang="en">
@@ -123,7 +136,13 @@ mysqli_stmt_close($stmt);
                     <span class="summary-label">Due date</span>
                     <span class="summary-value"><?php echo date('d M Y', strtotime('+7 days')); ?></span>
                 </div>
-                <a href="checkout.php" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</a>
+                <?php if ($hasOutOfStock) { ?>
+                    <p class="cart-message" style="color: #ef4444; margin-top: 12px;">
+                        One or more films in your cart are out of stock. Please remove them before proceeding to checkout.
+                    </p>
+                <?php } else { ?>
+                    <a href="checkout.php" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</a>
+                <?php } ?>
             </div>
         <?php } else { ?>
             <div class="empty-cart">

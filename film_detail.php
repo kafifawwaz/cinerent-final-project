@@ -9,16 +9,13 @@ if($id) {
             FROM Films
             JOIN Genre ON Films.genreId = Genre.id
             WHERE Films.id = ?";
-    $stmt = mysqli_prepare($scann, $query);
-    mysqli_stmt_bind_param($stmt, "i", $id);
-    mysqli_stmt_execute($stmt);
+    $statement = mysqli_prepare($scann, $query);
+    mysqli_stmt_bind_param($statement, "i", $id);
+    mysqli_stmt_execute($statement);
 
-    $qresult = mysqli_stmt_get_result($stmt);
-    $film = mysqli_fetch_assoc($qresult);
-    mysqli_stmt_close($stmt);
-
-} else {
-    $film = null;
+    $hasil = mysqli_stmt_get_result($stmt);
+    $film = mysqli_fetch_assoc($hasil);
+    mysqli_stmt_close($statement);
 }
 ?>
 <!DOCTYPE html>

@@ -165,8 +165,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $delDetails = mysqli_prepare(
                         $scann,
                         "DELETE rd FROM RentalDetails rd
-                         JOIN Rentals r ON rd.rentalId = r.id
-                         WHERE r.userId = ?"
+                        JOIN Rentals r ON rd.rentalId = r.id
+                        WHERE r.userId = ?"
                     );
                     mysqli_stmt_bind_param($delDetails, "i", $userId);
                     mysqli_stmt_execute($delDetails);

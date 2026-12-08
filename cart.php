@@ -1,5 +1,4 @@
 <?php
-
 include './Config/database.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -7,17 +6,17 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$user_id =(int)$_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $filmId = filter_input(INPUT_POST, 'filmId', FILTER_VALIDATE_INT);
 
-    if(isset($_POST['add_to_cart']) && $filmId) {
+    if (isset($_POST['add_to_cart']) && $filmId) {
         $stockStatement = mysqli_prepare($scann, "SELECT stock FROM Films WHERE id = ?");
         mysqli_stmt_bind_param($stockStatement, "i", $filmId);
         mysqli_stmt_execute($stockStatement);
         $filmData = mysqli_fetch_assoc(mysqli_stmt_get_result($stockStatement));
-        mysqli_stmt_close($stockStmt);
+        mysqli_stmt_close($stockStatement);
 
         if ($filmData && $filmData['stock'] > 0) {
             $checkStatement = mysqli_prepare($scann, "SELECT filmId FROM CartItems WHERE userId = ? AND filmId = ?");
@@ -36,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
             mysqli_stmt_close($checkStatement);
         } else {
-            $_SESSION['cart_message'] = "Film is out of stock";
+            $_SESSION['cart_message'] = "Film is out of stock.";
         }
     }
 
@@ -45,17 +44,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         mysqli_stmt_bind_param($delStatement, "ii", $user_id, $filmId);
         mysqli_stmt_execute($delStatement);
         mysqli_stmt_close($delStatement);
-        $message = "Film removed from cart.";
+        $_SESSION['cart_message'] = "Film removed from cart.";
     }
 
     header("Location: cart.php");
     exit;
 }
 
-$messge = $_SESSION['cart_message'] ?? '';
+$message = $_SESSION['cart_message'] ?? '';
 unset($_SESSION['cart_message']);
 
-$cartQuery = "SELECT Films.id, Films.title, Films.director, Films.releaseYear, Films.stock, Films.imageURL, Genre.name AS genreName, CartItems.addedDate
+$cartQuery = "SELECT Films.id, Films.title, 
+            Films.director, Films.releaseYear, Films.stock, Films.imageURL, Genre.name AS genreName, CartItems.addedDate
             FROM CartItems
             JOIN Films ON CartItems.filmId = Films.id
             JOIN Genre ON Films.genreId = Genre.id
@@ -66,10 +66,10 @@ mysqli_stmt_execute($stmt);
 $cartItems = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
 
-$kehabisanStok = false;
-foreach ($cartItems as $itm) {
-    if ((Int) $item['stock'] <= 0) {
-        $kehabisanStok = true;
+$hasOutOfStock = false;
+foreach ($cartItems as $item) {
+    if ((int) $item['stock'] <= 0) {
+        $hasOutOfStock = true;
         break;
     }
 }
@@ -109,14 +109,14 @@ foreach ($cartItems as $itm) {
                                 <?php if ($item['stock'] <= 0) { ?>
                                     <span class="cart-item-stock stock-out">Out of stock</span>
                                 <?php } else if ($item['stock'] <= 3) { ?>
-                                    <span class="cart-item-stock stock-low">Low stock (<?php echo $item['stock']; ?>)</span>
+                                    <span class="cart-item-stock stock-low">Low stock (<?php echo (int) $item['stock']; ?>)</span>
                                 <?php } else { ?>
                                     <span class="cart-item-stock stock-available">&#10003; Available</span>
                                 <?php } ?>
                             </div>
                         </div>
                         <form action="cart.php" method="POST">
-                            <input type="hidden" name="filmId" value="<?php echo $item['id']; ?>">
+                            <input type="hidden" name="filmId" value="<?php echo (int) $item['id']; ?>">
                             <button type="submit" name="remove_from_cart" class="primary-button">Remove</button>
                         </form>
                     </div>

@@ -3,39 +3,36 @@ require_once 'auth_check.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id) {
-    header("Location: menage_films.php");
+    header("Location: manage_films.php");
     exit;
 }
 
-$filmStatement = mysqli_prepare
-                ($scann,
-                "SELECT * 
-                FROM Films
-                WHERE id = ?");
+$filmStatement = mysqli_prepare(
+    $scann,
+    "SELECT * FROM Films WHERE id = ?"
+);
 mysqli_stmt_bind_param($filmStatement, "i", $id);
 mysqli_stmt_execute($filmStatement);
 $film = mysqli_fetch_assoc(mysqli_stmt_get_result($filmStatement));
 mysqli_stmt_close($filmStatement);
 
 if (!$film) {
-    header("Location: menage_films.php");
+    header("Location: manage_films.php");
     exit;
 }
 
-$error= '';
-$genres = mysqli_fetch_all(mysqli_query
-        ($scann,
-        "SELECT id, name
-        FROM Genre
-        ORDERY BY name ASC"), MYSQLI_ASSOC);
+$error = '';
+$genres = mysqli_fetch_all(
+    mysqli_query($scann, "SELECT id, name FROM Genre ORDER BY name ASC"),
+    MYSQLI_ASSOC
+);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
     $title = trim($_POST['title'] ?? '');
     $genreId = filter_input(INPUT_POST, 'genreId', FILTER_VALIDATE_INT);
     $director = trim($_POST['director'] ?? '');
     $releaseYear = filter_input(INPUT_POST, 'releaseYear', FILTER_VALIDATE_INT);
-    $stock = filter_input(INPUT_POST, 'stock',
-    FILTER_VALIDATE_INT);
+    $stock = filter_input(INPUT_POST, 'stock', FILTER_VALIDATE_INT);
     $description = trim($_POST['description'] ?? '');
     $imageURL = trim($_POST['imageURL'] ?? '');
     $currentYear = (int) date('Y');
@@ -55,27 +52,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
     } else if (empty($imageURL)) {
         $error = "Poster Image URL is required.";
     } else {
-        $updateStatement = mysqli_prepare
-                        ($scann,
-                        "UPDATE Films 
-                        SET genreId = ?, 
-                        title = ? ,
-                        description = ?,
-                        director = ?,
-                        releaseYear = ?,
-                        stock = ?,
-                        imageURL = ? 
-                        WHERE id = ?");
-        mysqli_stmt_bind_param
-                        ($updateStatement, "isssiisi",
-                        $genreId, 
-                        $title, 
-                        $description, 
-                        $director, 
-                        $releaseYear, 
-                        $stock, 
-                        $imageURL, 
-                        $id);    
+        $updateStatement = mysqli_prepare(
+            $scann,
+            "UPDATE Films 
+            SET genreId = ?, 
+            title = ?,
+            description = ?,
+            director = ?,
+            releaseYear = ?,
+            stock = ?,
+            imageURL = ? 
+            WHERE id = ?"
+        );
+        mysqli_stmt_bind_param(
+            $updateStatement,
+            "isssiisi",
+            $genreId,
+            $title,
+            $description,
+            $director,
+            $releaseYear,
+            $stock,
+            $imageURL,
+            $id
+        );
         if (mysqli_stmt_execute($updateStatement)) {
             mysqli_stmt_close($updateStatement);
             $_SESSION['admin_film_message'] = "Film updated successfully.";
@@ -84,13 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
         } else {
             $error = "Failed to update film: " . mysqli_error($scann);
             mysqli_stmt_close($updateStatement);
-        }      
+        }
     }
 
-    // pertahanin data yang udh di input, ibarat checkpoint 
-    // kalau terjadi invalid input admin gak perlu isi ulang 
-    // dari data lama, tapi tinggal lanjutin yang belum 
-    // berubah aja
+    // Checkpoint data sementara kalo validasi gagal
     $film['title']       = $title;
     $film['genreId']     = $genreId;
     $film['director']    = $director;
@@ -98,10 +95,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
     $film['stock']       = $stock;
     $film['description'] = $description;
     $film['imageURL']    = $imageURL;
-
 }
 ?>
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -125,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
             <p style="color: #ef4444; margin: 12px 0;"><strong><?= htmlspecialchars($error) ?></strong></p>
         <?php } ?>
 
-        <form action="edit_film.php?id=<?= $film['id'] ?>" method="POST" class="admin-form">
+        <form action="edit_film.php?id=<?= (int) $film['id'] ?>" method="POST" class="admin-form">
             <div class="input-group">
                 <label for="title">Title (3–50 chars)</label>
                 <input type="text" id="title" name="title" maxlength="50" value="<?= htmlspecialchars($film['title']) ?>" required>
@@ -135,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
                 <label for="genreId">Genre</label>
                 <select id="genreId" name="genreId" required>
                     <?php foreach ($genres as $g) { ?>
-                        <option value="<?= $g['id'] ?>" <?= ($g['id'] == $film['genreId']) ? 'selected' : '' ?>>
+                        <option value="<?= (int) $g['id'] ?>" <?= ($g['id'] == $film['genreId']) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($g['name']) ?>
                         </option>
                     <?php } ?>

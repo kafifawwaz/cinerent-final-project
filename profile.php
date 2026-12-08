@@ -1,8 +1,7 @@
 <?php
-
 include './Config/database.php';
 
-if(!isset($_SESSION['user_id'])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
@@ -29,18 +28,25 @@ mysqli_stmt_execute($userStatement);
 $user = mysqli_fetch_assoc(mysqli_stmt_get_result($userStatement));
 mysqli_stmt_close($userStatement);
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // update profile info
+if (!$user) {
+    session_unset();
+    session_destroy();
+    header("Location: login.php");
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // 1. Update Profile Info
     if (isset($_POST['update_profile'])) {
-        $username = trim($_POST['username']);
-        $email = trim($_POST['email']);
+        $username = trim($_POST['username'] ?? '');
+        $email = trim($_POST['email'] ?? '');
         $gender = $_POST['gender'] ?? '';
         $dateOfBirth = trim($_POST['dateOfBirth'] ?? '');
 
         if (empty($username)) {
-            $usernameError = "Username is required."; 
+            $usernameError = "Username is required.";
         } else if (strlen($username) < 4 || strlen($username) > 20) {
-            $usernameError = "Username must be 4 - 20 charaters.";
+            $usernameError = "Username must be 4 - 20 characters.";
         } else {
             $checkUsername = mysqli_prepare($scann, "SELECT id FROM Users WHERE username = ? AND id != ?");
             mysqli_stmt_bind_param($checkUsername, "si", $username, $userId);
@@ -50,11 +56,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
             mysqli_stmt_close($checkUsername);
         }
+
+        if (empty($email)) {
+            $emailError = "Email is required.";
+        } else if (substr($email, -10) !== '@gmail.com') {
+            $emailError = "Email must end with @gmail.com.";
+        } else {
+            $checkEmail = mysqli_prepare($scann, "SELECT id FROM Users WHERE email = ? AND id != ?");
+            mysqli_stmt_bind_param($checkEmail, "si", $email, $userId);
+            mysqli_stmt_execute($checkEmail);
+            if (mysqli_num_rows(mysqli_stmt_get_result($checkEmail)) > 0) {
+                $emailError = "Email already exists.";
+            }
+            mysqli_stmt_close($checkEmail);
+        }
+
         if (empty($gender)) {
             $genderError = "Gender is required.";
         } else if ($gender !== 'Male' && $gender !== 'Female') {
-            $genderError = "Please selec a valid gender.";
+            $genderError = "Please select a valid gender.";
         }
+
         if (empty($dateOfBirth)) {
             $dobError = "Date of birth is required.";
         } else {
@@ -63,109 +85,118 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $dobError = "Please enter a valid date of birth.";
             }
         }
+
         if (empty($usernameError) && empty($emailError) && empty($genderError) && empty($dobError)) {
             $updateStmt = mysqli_prepare($scann, "UPDATE Users SET username = ?, email = ?, gender = ?, dateOfBirth = ? WHERE id = ?");
             mysqli_stmt_bind_param($updateStmt, "ssssi", $username, $email, $gender, $dateOfBirth, $userId);
             if (mysqli_stmt_execute($updateStmt)) {
                 $_SESSION['username'] = $username;
                 $profileSuccess = "Profile updated successfully.";
-                $user['username'] = $username;
-                $user['email'] = $email;
-                $user['gender'] = $gender;
-                $user['dateOfBirth'] = $dateOfBirth;
             }
             mysqli_stmt_close($updateStmt);
         }
+
+        // Pertahankan input terbaru di form
+        $user['username'] = $username;
+        $user['email'] = $email;
+        $user['gender'] = $gender;
+        $user['dateOfBirth'] = $dateOfBirth;
     }
-    if (empty($username)) {
-        $usernameError = "Username is required.";
-    } else if (strlen($username) < 4 || strlen($username) > 20){
-        $usernameError = "Username must be 4 - 20 characters. ";
-    } else {
-        $checkUsernameQuery = "SELECT id FROM Users WHERE username = ? AND id !=?";
-        $checkUsername = mysqli_prepare($scann, $checkUsernameQuery);
 
-        mysqli_stmt_bind_param($checkUsername, "si", $username, $userId);
-        mysqli_stmt_execute($checkUsername);
+    // 2. Update Password User
+    if (isset($_POST['update_password'])) {
+        $currentPassword = $_POST['current_password'] ?? '';
+        $newPassword = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
 
-        $checkUsernameResult = mysqli_stmt_get_result($checkUsername);
+        if (empty($currentPassword)) {
+            $currentPasswordError = "Current password is required.";
+        } elseif (!password_verify($currentPassword, $user['password'])) {
+            $currentPasswordError = "Current password is incorrect.";
+        }
 
-        if (mysqli_num_rows($checkUsernameResult) > 0){
-            $usernameError = "Username already exists";
+        if (empty($newPassword)) {
+            $newPasswordError = "New password is required.";
+        } elseif (strlen($newPassword) < 8) {
+            $newPasswordError = "New password must be at least 8 characters.";
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            $confirmPasswordError = "Passwords do not match.";
+        }
+
+        if (empty($currentPasswordError) && empty($newPasswordError) && empty($confirmPasswordError)) {
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $passStmt = mysqli_prepare($scann, "UPDATE Users SET password = ? WHERE id = ?");
+            mysqli_stmt_bind_param($passStmt, "si", $hashedPassword, $userId);
+            if (mysqli_stmt_execute($passStmt)) {
+                $passwordSuccess = "Password updated successfully.";
+                $user['password'] = $hashedPassword;
+            }
+            mysqli_stmt_close($passStmt);
         }
     }
-    if (empty($email)) {
-        $emailError = "Email is required";
-    } else if (substr($email, -10) != '@gmail.com') {
-        $emailError = "Email must end with @gmail.com";
-    } else {
-        $checkEmailQuery = "SELECT id FROM Users WHERE email = ? AND id != ?";
 
-        $checkEmail = mysqli_prepare($scann, $checkEmailQuery);
+    // 3. Delete Account
+    if (isset($_POST['delete_account'])) {
+        $deletePassword = $_POST['delete_password'] ?? '';
 
-        mysqli_stmt_bind_param($checkEmail, "si", $email, $userId);
-        mysqli_stmt_execute($checkEmail);
+        if (empty($deletePassword)) {
+            $deletePasswordError = "Password confirmation is required.";
+        } elseif (!password_verify($deletePassword, $user['password'])) {
+            $deletePasswordError = "Incorrect password. Account deletion cancelled.";
+        } else {
+            // Cek apakah user masih memiliki pinjaman aktif
+            $cekAktif = mysqli_prepare($scann, "SELECT id FROM Rentals WHERE userId = ? AND status = 'Active' LIMIT 1");
+            mysqli_stmt_bind_param($cekAktif, "i", $userId);
+            mysqli_stmt_execute($cekAktif);
+            $masihPinjam = mysqli_num_rows(mysqli_stmt_get_result($cekAktif)) > 0;
+            mysqli_stmt_close($cekAktif);
 
-        $checkEmailResult = mysqli_stmt_get_result($checkEmail);
+            if ($masihPinjam) {
+                $deletePasswordError = "Cannot delete account while you still have active rentals.";
+            } else {
+                try {
+                    $delCart = mysqli_prepare($scann, "DELETE FROM CartItems WHERE userId = ?");
+                    mysqli_stmt_bind_param($delCart, "i", $userId);
+                    mysqli_stmt_execute($delCart);
+                    mysqli_stmt_close($delCart);
 
-        if(mysqli_num_rows($checkEmailResult) > 0) {
-            $emailError = "Email already exists";
+                    $delDetails = mysqli_prepare(
+                        $scann,
+                        "DELETE rd FROM RentalDetails rd
+                         JOIN Rentals r ON rd.rentalId = r.id
+                         WHERE r.userId = ?"
+                    );
+                    mysqli_stmt_bind_param($delDetails, "i", $userId);
+                    mysqli_stmt_execute($delDetails);
+                    mysqli_stmt_close($delDetails);
+
+                    $delRentals = mysqli_prepare($scann, "DELETE FROM Rentals WHERE userId = ?");
+                    mysqli_stmt_bind_param($delRentals, "i", $userId);
+                    mysqli_stmt_execute($delRentals);
+                    mysqli_stmt_close($delRentals);
+
+                    $delUser = mysqli_prepare($scann, "DELETE FROM Users WHERE id = ?");
+                    mysqli_stmt_bind_param($delUser, "i", $userId);
+                    mysqli_stmt_execute($delUser);
+                    mysqli_stmt_close($delUser);
+
+                    session_unset();
+                    session_destroy();
+                    if (isset($_COOKIE['user_id'])) {
+                        setcookie('user_id', '', time() - 3600, '/');
+                    }
+
+                    header("Location: index.php");
+                    exit;
+                } catch (mysqli_sql_exception $e) {
+                    $deletePasswordError = "Failed to delete account: " . $e->getMessage();
+                }
+            }
         }
-    }
-    if (empty($gender)){
-        $genderError = "Gender is required.";
-    } elseif($gender != 'Male' && $gender != 'Female'){
-        $genderError = "Please select a valid gender";
-    }
-    if(empty($dateOfBirth)){
-        $dobError = "Date of birth is required";
-    } else {
-        $today = date('Y-m-d');
-        if($dateOfBirth >= $today){
-            $dobError = "Please enter a valid date of birth.";
-        }
-    }
-    if (empty($usernameError) && empty($emailError) && empty($genderError) && empty($dobError)) {
-        $updateStatement = mysqli_prepare($scann, "UPDATE Users SET username = ? , email = ?, gender = ?, dateOfBirth = ? WHERE id = ?");
-        mysqli_stmt_bind_param($updateStatement, "ssssi", $username, $email, $gender, $dateOfBirth, $userId);
-        if (mysqli_stmt_execute($updateStatement)) {
-            $_SESSION['username'] = $username;
-            $profileSuccess = "Profile updated successfully";
-            $user['username'] = $username;
-            $user['email'] = $email;
-            $user['gender'] = $gender;
-            $user['dateOfBirth'] = $dateOfBirth;
-        }
-        mysqli_stmt_close($updateStatement);
     }
 }
-
-// update password user
-if (isset($_POST['update_password'])) {
-    $currentPassword = $_POST['current_password'] ?? '';
-    $newPassword = $_POST['new_password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
-
-    //
-    if (empty($currentPassword)) {
-        $currentPasswordError = "Current password is required.";
-    } elseif (!password_verify($currentPassword, $user['password'])) {
-        $currentPasswordError = "Current password is incorrect.";
-    }
-    if (empty($newPassword)) {
-        $newPasswordError = "New password is required.";
-    } elseif (strlen($newPassword) < 8) {
-        $newPasswordError = "New password must be at least 8 characters.";
-    }
-    if ($newPassword !== $confirmPassword) {
-        $confirmPasswordError = "Passwords do not match.";
-    }
-}
-
-$query = "SELECT * FROM Users WHERE id = '$userId'";
-$result = mysqli_query($scann, $query);
-
-$user = mysqli_fetch_assoc($result);
 ?>
 
 <!DOCTYPE html>

@@ -2,10 +2,11 @@
 require_once 'auth_check.php';
 
 $error = '';
-$genres = mysqli_fetch_all(mysqli_query($scann,
-        "SELECT id, name
-        FROM Genre
-        ORDERY BY name ADC"), MYSQLI_ASSOC);
+$genres = mysqli_fetch_all(
+    mysqli_query($scann, "SELECT id, name FROM Genre ORDER BY name ASC"),
+    MYSQLI_ASSOC
+);
+
 $title = '';
 $genreId = '';
 $director = '';
@@ -13,7 +14,6 @@ $releaseYear = '';
 $stock = 1;
 $description = '';
 $imageURL = '';
-
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     $title = trim($_POST['title'] ?? '');
@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     $stock = filter_input(INPUT_POST, 'stock', FILTER_VALIDATE_INT);
     $description = trim($_POST['description'] ?? '');
     $imageURL = trim($_POST['imageURL'] ?? '');
+    $currentYear = (int) date('Y');
 
     if (strlen($title) < 3 || strlen($title) > 50) {
         $error = "Title must be between 3 and 50 characters.";
@@ -39,17 +40,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     } elseif (empty($imageURL)) {
         $error = "Poster Image URL is required.";
     } else {
-        $statement = mysqli_prepare
-        ($scann, 
-        "INSERT INTO Films 
-        (genreId, title, description, director, releaseYear, stock, imageURL) 
-        VALUES (?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($statement, "isssiis", $genreId. $title, $description, $releaseYear, $stock, $imageURL);
+        $statement = mysqli_prepare(
+            $scann,
+            "INSERT INTO Films (genreId, title, description, director, releaseYear, stock, imageURL) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        mysqli_stmt_bind_param(
+            $statement,
+            "isssiis",
+            $genreId,
+            $title,
+            $description,
+            $director,
+            $releaseYear,
+            $stock,
+            $imageURL
+        );
 
         if (mysqli_stmt_execute($statement)) {
             mysqli_stmt_close($statement);
-            $_SESSION['admin_film_message'] = "New film addes successfully.";
-            header("Location: menage_films.php");
+            $_SESSION['admin_film_message'] = "New film added successfully.";
+            header("Location: manage_films.php");
             exit;
         } else {
             $error = "Failed to save film: " . mysqli_error($scann);
@@ -63,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Film - Cinerent Admin</title>
+    <title>Add Film - CineRent Admin</title>
     <link rel="stylesheet" href="../assets/css/header.css">
     <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -93,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
                 <select id="genreId" name="genreId" required>
                     <option value="">-- Select Genre --</option>
                     <?php foreach ($genres as $g) { ?>
-                        <option value="<?= $g['id'] ?>" <?= ($genreId == $g['id']) ? 'selected' : '' ?>>
+                        <option value="<?= (int) $g['id'] ?>" <?= ($genreId == $g['id']) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($g['name']) ?>
                         </option>
                     <?php } ?>

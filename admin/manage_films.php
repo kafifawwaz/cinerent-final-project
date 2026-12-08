@@ -8,24 +8,33 @@ unset($_SESSION['admin_film_message']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_film'])) {
     $hapusId = filter_input(INPUT_POST, 'film_id', FILTER_VALIDATE_INT);
     if ($hapusId) {
-        $cekSewa = mysqli_prepare($scann, "SELECT id FROM RentalDetails WHERE filmId = ? LIMIT 1");
-        mysqli_stmt_bind_param($cekSewa, "i", $hapusId);
-        mysqli_stmt_execute($cekSewa);
-        $sedangDipakai = mysqli_num_rows(mysqli_stmt_get_result($cekSewa)) > 0;
-        mysqli_stmt_close($cekSewa);
+        try {
+            // cek apa film pernah disewa (gunakan kolom filmId, bukan id)
+            $cekSewa = mysqli_prepare($scann, "SELECT filmId FROM RentalDetails WHERE filmId = ? LIMIT 1");
+            mysqli_stmt_bind_param($cekSewa, "i", $hapusId);
+            mysqli_stmt_execute($cekSewa);
+            $pernahDisewa = mysqli_num_rows(mysqli_stmt_get_result($cekSewa)) > 0;
+            mysqli_stmt_close($cekSewa);
 
-        if ($sedangDipakai) {
-            $_SESSION['admin_film_message'] = "Cannot delete film because it has existing rental records.";
-        } else {
-            try {
+            if ($pernahDisewa) {
+                $_SESSION['admin_film_message'] = "Cannot delete film because it has existing rental records.";
+            } else {
+                // clear dari keranjang user (kalau ada) biar gak kena Foreign Key erro
+                $hapusCart = mysqli_prepare($scann, "DELETE FROM CartItems WHERE filmId = ?");
+                mysqli_stmt_bind_param($hapusCart, "i", $hapusId);
+                mysqli_stmt_execute($hapusCart);
+                mysqli_stmt_close($hapusCart);
+
+                // Hapus film dari tabel Films
                 $hapusStatement = mysqli_prepare($scann, "DELETE FROM Films WHERE id = ?");
                 mysqli_stmt_bind_param($hapusStatement, "i", $hapusId);
                 mysqli_stmt_execute($hapusStatement);
                 mysqli_stmt_close($hapusStatement);
+
                 $_SESSION['admin_film_message'] = "Film deleted successfully.";
-            } catch (mysqli_sql_exception $e) {
-                $_SESSION['admin_film_message'] = "Cannot delete film because it is still referenced in cart or rentals.";
             }
+        } catch (mysqli_sql_exception $e) {
+            $_SESSION['admin_film_message'] = "Failed to delete film: " . $e->getMessage();
         }
     }
     header("Location: manage_films.php");

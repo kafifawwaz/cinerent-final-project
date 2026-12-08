@@ -12,7 +12,6 @@ if($id) {
     $statement = mysqli_prepare($scann, $query);
     mysqli_stmt_bind_param($statement, "i", $id);
     mysqli_stmt_execute($statement);
-
     $hasil = mysqli_stmt_get_result($stmt);
     $film = mysqli_fetch_assoc($hasil);
     mysqli_stmt_close($statement);

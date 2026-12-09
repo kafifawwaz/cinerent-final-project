@@ -58,3 +58,14 @@ body {
 .signin-form .primary-button {
     width: 100%;
 }
+
+.error-message {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: rgba(201, 42, 28, 0.15);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: #ff5c4d;
+    font-size: 0.875rem;
+    text-align: center;
+}

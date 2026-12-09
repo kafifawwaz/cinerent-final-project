@@ -101,24 +101,24 @@ $genres = mysqli_fetch_all(
 <body>
     <?php include '../includes/header.php'; ?>
 
-    <main class="page-container">
-        <div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div>
+    <main class="admin-container">
+        <div class="admin-header">
+            <div class="admin-header-text">
                 <h1>Manage Films</h1>
-                <p><?= count($films) ?> titles found</p>
+                <p><?= count($films) ?> films found</p>
             </div>
-            <div>
-                <a href="dashboard.php" class="secondary-button">&larr; Dashboard</a>
+            <div class="actions-cell">
+                <a href="dashboard.php" class="third-button">&larr; Dashboard</a>
                 <a href="add_film.php" class="primary-button">+ Add New Film</a>
             </div>
         </div>
 
         <?php if (!empty($message)) { ?>
-            <p class="message" style="margin-bottom: 16px;"><strong><?= htmlspecialchars($message) ?></strong></p>
+            <div class="admin-message"><?= htmlspecialchars($message) ?></div>
         <?php } ?>
 
-        <form method="GET" action="manage_films.php" class="filter" style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
-            <input type="text" name="search" placeholder="Search title or director..." value="<?= htmlspecialchars($search) ?>">
+        <form method="GET" action="manage_films.php" class="admin-filter">
+            <input type="text" name="search" placeholder="Search by title or director..." value="<?= htmlspecialchars($search) ?>">
             <select name="genre">
                 <option value="">All Genres</option>
                 <?php foreach ($genres as $g) { ?>
@@ -127,14 +127,15 @@ $genres = mysqli_fetch_all(
                     </option>
                 <?php } ?>
             </select>
-            <button type="submit" class="primary-button">Filter</button>
-            <a href="manage_films.php" class="secondary-button">Reset</a>
+            <button type="submit" class="primary-button">Search</button>
+            <a href="manage_films.php" class="third-button">Reset</a>
         </form>
 
-        <div class="table-wrapper">
+        <div class="admin-table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Poster</th>
                         <th>Title</th>
                         <th>Genre</th>
@@ -148,24 +149,27 @@ $genres = mysqli_fetch_all(
                     <?php if (count($films) > 0) { ?>
                         <?php foreach ($films as $film) { ?>
                             <tr>
-                                <td><img src="<?= htmlspecialchars($film['imageURL'] ?? '') ?>" alt="<?= htmlspecialchars($film['title']) ?>" width="50"></td>
-                                <td><?= htmlspecialchars($film['title']) ?></td>
+                                <td><?= (int) $film['id'] ?></td>
+                                <td><img class="admin-poster" src="<?= htmlspecialchars($film['imageURL'] ?? '') ?>" alt="<?= htmlspecialchars($film['title']) ?>"></td>
+                                <td><strong><?= htmlspecialchars($film['title']) ?></strong></td>
                                 <td><?= htmlspecialchars($film['genreName']) ?></td>
                                 <td><?= htmlspecialchars($film['director']) ?></td>
                                 <td><?= htmlspecialchars((string) $film['releaseYear']) ?></td>
                                 <td><?= htmlspecialchars((string) $film['stock']) ?></td>
                                 <td>
-                                    <a href="edit_film.php?id=<?= (int) $film['id'] ?>" class="secondary-button">Edit</a>
-                                    <form method="POST" action="manage_films.php" style="display: inline;" onsubmit="return confirm('Delete this film permanently?');">
-                                        <input type="hidden" name="film_id" value="<?= (int) $film['id'] ?>">
-                                        <button type="submit" name="delete_film" class="primary-button" style="background-color: #ef4444;">Delete</button>
-                                    </form>
+                                    <div class="actions-cell">
+                                        <a href="edit_film.php?id=<?= (int) $film['id'] ?>" class="edit-button">Edit</a>
+                                        <form method="POST" action="manage_films.php" style="display: inline;" onsubmit="return confirm('Delete this film permanently?');">
+                                            <input type="hidden" name="film_id" value="<?= (int) $film['id'] ?>">
+                                            <button type="submit" name="delete_film" class="delete-button">Delete</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         <?php } ?>
                     <?php } else { ?>
                         <tr>
-                            <td colspan="7" style="text-align: center;">No films found.</td>
+                            <td colspan="8" style="text-align: center;">No films found.</td>
                         </tr>
                     <?php } ?>
                 </tbody>

@@ -36,7 +36,6 @@ if (!$user) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // 1. Update Profile Info
     if (isset($_POST['update_profile'])) {
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -59,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($email)) {
             $emailError = "Email is required.";
-        } else if (substr($email, -10) !== '@gmail.com') {
+        } else if (!filter_var($email, FILTER_VALIDATE_EMAIL) || substr($email, -10) !== '@gmail.com') {
             $emailError = "Email must end with @gmail.com.";
         } else {
             $checkEmail = mysqli_prepare($scann, "SELECT id FROM Users WHERE email = ? AND id != ?");
@@ -79,11 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($dateOfBirth)) {
             $dobError = "Date of birth is required.";
-        } else {
-            $today = date('Y-m-d');
-            if ($dateOfBirth >= $today) {
-                $dobError = "Please enter a valid date of birth.";
-            }
+        } else if (strtotime($dateOfBirth) === false || strtotime($dateOfBirth) >= strtotime(date('Y-m-d'))) {
+            $dobError = "Please enter a valid date of birth in the past.";
         }
 
         if (empty($usernameError) && empty($emailError) && empty($genderError) && empty($dobError)) {
@@ -103,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user['dateOfBirth'] = $dateOfBirth;
     }
 
-    // 2. Update Password User
+
     if (isset($_POST['update_password'])) {
         $currentPassword = $_POST['current_password'] ?? '';
         $newPassword = $_POST['new_password'] ?? '';
@@ -137,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 3. Delete Account
+
     if (isset($_POST['delete_account'])) {
         $deletePassword = $_POST['delete_password'] ?? '';
 
@@ -146,8 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!password_verify($deletePassword, $user['password'])) {
             $deletePasswordError = "Incorrect password. Account deletion cancelled.";
         } else {
-            // Cek apakah user masih memiliki pinjaman aktif
-            $cekAktif = mysqli_prepare($scann, "SELECT id FROM Rentals WHERE userId = ? AND status = 'Active' LIMIT 1");
+            $cekAktif = mysqli_prepare($scann, "SELECT id FROM Rentals WHERE userId = ? AND LOWER(status) != 'returned' LIMIT 1");
             mysqli_stmt_bind_param($cekAktif, "i", $userId);
             mysqli_stmt_execute($cekAktif);
             $masihPinjam = mysqli_num_rows(mysqli_stmt_get_result($cekAktif)) > 0;
@@ -213,112 +208,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <?php include './includes/header.php'; ?>
     <main class="page-container">
-        <h1>My Profile</h1>
-        <p>Manage your account information</p>
+        <div class="profile-header">
+            <h1>My Profile</h1>
+            <p>Manage your account information</p>
+        </div>
 
-        <h2>Update Profile Info</h2>
-        <?php if (!empty($profileSuccess)) { ?>
-            <p style="color: #22c55e; margin-bottom: 12px;"><?php echo htmlspecialchars($profileSuccess); ?></p>
-        <?php } ?>
+        <section class="profile-card">
+            <h2>Update Profile Info</h2>
+            <?php if (!empty($profileSuccess)) { ?>
+                <div class="profile-success"><?php echo htmlspecialchars($profileSuccess); ?></div>
+            <?php } ?>
 
-        <form method="POST">
-            <div>
-                <label for="username">Username</label>
-                <input type="text" name="username" id="username"
-                value="<?php echo htmlspecialchars($user['username']); ?>">
-                <p class="username-error-message">
-                    <?php echo htmlspecialchars($usernameError); ?>
-                </p>
-            </div>
+            <form method="POST" class="profile-form">
+                <div class="profile-form-row">
+                    <div class="profile-field">
+                        <label for="username">Username</label>
+                        <input type="text" name="username" id="username" value="<?php echo htmlspecialchars($user['username']); ?>">
+                        <?php if (!empty($usernameError)) { ?>
+                            <p class="username-error-message"><?php echo htmlspecialchars($usernameError); ?></p>
+                        <?php } ?>
+                    </div>
 
-            <div>
-                <label for="email">Email</label>
-                <input type="email" name="email" id="email"
-                value="<?php echo htmlspecialchars($user['email']); ?>">
-                <p class="email-error-message">
-                    <?php echo htmlspecialchars($emailError); ?>
-                </p>
-            </div>
-
-            <div>
-                <label>Gender</label>
-                <div class="radio-group">
-                    <input type="radio" name="gender" id="male" value="Male"
-                    <?php if ($user['gender'] == 'Male') echo 'checked'; ?>>
-                    <label for="male">Male</label>
-
-                    <input type="radio" name="gender" id="female" value="Female"
-                    <?php if ($user['gender'] == 'Female') echo 'checked'; ?>>
-                    <label for="female">Female</label>
+                    <div class="profile-field">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="email" value="<?php echo htmlspecialchars($user['email']); ?>">
+                        <?php if (!empty($emailError)) { ?>
+                            <p class="email-error-message"><?php echo htmlspecialchars($emailError); ?></p>
+                        <?php } ?>
+                    </div>
                 </div>
-                <p class="error-message" id="gender-error">
-                    <?php echo htmlspecialchars($genderError); ?>
-                </p>
+
+                <div class="profile-form-row">
+                    <div class="profile-field">
+                        <label for="gender">Gender</label>
+                        <select name="gender" id="gender">
+                            <option value="">-- Select --</option>
+                            <option value="Male" <?php echo ($user['gender'] === 'Male') ? 'selected' : ''; ?>>Male</option>
+                            <option value="Female" <?php echo ($user['gender'] === 'Female') ? 'selected' : ''; ?>>Female</option>
+                        </select>
+                        <?php if (!empty($genderError)) { ?>
+                            <p class="error-message" id="gender-error"><?php echo htmlspecialchars($genderError); ?></p>
+                        <?php } ?>
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="dateOfBirth">Date of Birth</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" value="<?php echo htmlspecialchars($user['dateOfBirth']); ?>">
+                        <?php if (!empty($dobError)) { ?>
+                            <p class="error-message" id="DOB-error"><?php echo htmlspecialchars($dobError); ?></p>
+                        <?php } ?>
+                    </div>
+                </div>
+
+                <button type="submit" name="update_profile">Save Changes</button>
+            </form>
+        </section>
+
+        <section class="profile-card">
+            <h2>Change Password</h2>
+            <?php if (!empty($passwordSuccess)) { ?>
+                <div class="profile-success"><?php echo htmlspecialchars($passwordSuccess); ?></div>
+            <?php } ?>
+
+            <form method="POST" class="profile-form">
+                <div class="profile-field">
+                    <label for="current_password">Current Password</label>
+                    <input type="password" name="current_password" id="current_password" placeholder="********" required>
+                    <?php if (!empty($currentPasswordError)) { ?>
+                        <p class="error-message"><?php echo htmlspecialchars($currentPasswordError); ?></p>
+                    <?php } ?>
+                </div>
+
+                <div class="profile-form-row">
+                    <div class="profile-field">
+                        <label for="new_password">New Password</label>
+                        <input type="password" name="new_password" id="new_password" placeholder="Min. 8 characters" required>
+                        <?php if (!empty($newPasswordError)) { ?>
+                            <p class="error-message"><?php echo htmlspecialchars($newPasswordError); ?></p>
+                        <?php } ?>
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" placeholder="Repeat new password" required>
+                        <?php if (!empty($confirmPasswordError)) { ?>
+                            <p class="error-message"><?php echo htmlspecialchars($confirmPasswordError); ?></p>
+                        <?php } ?>
+                    </div>
+                </div>
+
+                <button type="submit" name="update_password">Update Password</button>
+            </form>
+        </section>
+
+        <section class="profile-card">
+            <h2>Account Details</h2>
+            <div class="account-details-row">
+                <div class="account-detail-item">
+                    <span>Role:</span>
+                    <span class="role-badge"><?php echo htmlspecialchars(ucfirst($user['role'])); ?></span>
+                </div>
+                <div class="account-detail-item">
+                    <span>Member since:</span>
+                    <strong><?php echo !empty($user['createdAt']) ? date('d M Y', strtotime($user['createdAt'])) : '-'; ?></strong>
+                </div>
             </div>
+        </section>
 
-            <div>
-                <label for="dateOfBirth">Date Of Birth</label>
-                <input type="date" id="dateOfBirth" name="dateOfBirth"
-                value="<?php echo htmlspecialchars($user['dateOfBirth']); ?>">
-                <p class="error-message" id="DOB-error">
-                    <?php echo htmlspecialchars($dobError); ?>
-                </p>
-            </div>
+        <section class="profile-card danger-card">
+            <h2>Delete Account</h2>
+            <p class="danger-text">Once you delete your account, all your data and rental history will be permanently removed.</p>
 
-            <button type="submit" name="update_profile">Update Profile</button>
-        </form>
+            <form method="POST" class="profile-form" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+                <div class="profile-field">
+                    <label for="delete_password">Confirm Password</label>
+                    <input type="password" name="delete_password" id="delete_password" placeholder="Enter your password to confirm" required>
+                    <?php if (!empty($deletePasswordError)) { ?>
+                        <p class="error-message"><?php echo htmlspecialchars($deletePasswordError); ?></p>
+                    <?php } ?>
+                </div>
 
-        <hr style="margin: 32px 0; border-color: rgba(255,255,255,0.1);">
-
-        <h2>Update Password</h2>
-        <?php if (!empty($passwordSuccess)) { ?>
-            <p style="color: #22c55e; margin-bottom: 12px;"><?php echo htmlspecialchars($passwordSuccess); ?></p>
-        <?php } ?>
-
-        <form method="POST">
-            <div>
-                <label for="current_password">Current Password</label>
-                <input type="password" name="current_password" id="current_password" required>
-                <p class="error-message">
-                    <?php echo htmlspecialchars($currentPasswordError); ?>
-                </p>
-            </div>
-
-            <div>
-                <label for="new_password">New Password (min. 8 characters)</label>
-                <input type="password" name="new_password" id="new_password" required>
-                <p class="error-message">
-                    <?php echo htmlspecialchars($newPasswordError); ?>
-                </p>
-            </div>
-
-            <div>
-                <label for="confirm_password">Confirm New Password</label>
-                <input type="password" name="confirm_password" id="confirm_password" required>
-                <p class="error-message">
-                    <?php echo htmlspecialchars($confirmPasswordError); ?>
-                </p>
-            </div>
-
-            <button type="submit" name="update_password">Update Password</button>
-        </form>
-
-        <hr style="margin: 32px 0; border-color: rgba(255,255,255,0.1);">
-
-        <h2>Delete Account</h2>
-        <p>Once you delete your account, all your data and rental history will be permanently removed.</p>
-
-        <form method="POST" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
-            <div>
-                <label for="delete_password">Confirm Password</label>
-                <input type="password" name="delete_password" id="delete_password" required>
-                <p class="error-message">
-                    <?php echo htmlspecialchars($deletePasswordError); ?>
-                </p>
-            </div>
-
-            <button type="submit" name="delete_account" style="background-color: #ef4444;">Delete My Account</button>
-        </form>
+                <button type="submit" name="delete_account" class="danger-button">Delete Account</button>
+            </form>
+        </section>
     </main>
     <?php include './includes/footer.php'; ?>
 </body>

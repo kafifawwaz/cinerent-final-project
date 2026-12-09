@@ -1,62 +1,64 @@
 <?php 
-session_start();
-if(isset($_SESSION['user_id'])) {
+include './Config/database.php';
+
+if (isset($_SESSION['user_id'])) {
   header("Location: index.php");
   exit;
 }
-include './Config/database.php';
 
 $error = '';
 $succsess = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-  $username = trim($_POST['username']);
-  $email = trim($_POST['email']);
-  $password = $_POST['password'];
-  $confirmPassword = $_POST['confirmPassword'];
+  $username = trim($_POST['username'] ?? '');
+  $email = trim($_POST['email'] ?? '');
+  $password = $_POST['password'] ?? '';
+  $confirmPassword = $_POST['confirmPassword'] ?? '';
   $gender = $_POST['gender'] ?? '';
-  $dateOfBirth = $_POST['dob'];
+  $dateOfBirth = trim($_POST['dob'] ?? '');
 
-  if(empty($username) || empty($email) || empty($password) || empty($confirmPassword) || empty($gender) || empty($dateOfBirth)) {
+  if (empty($username) || empty($email) || empty($password) || empty($confirmPassword) || empty($gender) || empty($dateOfBirth)) {
     $error = "All fields are required";
-  } else if(strlen($username) < 4 || strlen($username) > 20) {
+  } else if (strlen($username) < 4 || strlen($username) > 20) {
     $error = "Username must be between 4 and 20 characters";
-  } else if(!str_ends_with($email, '@gmail.com')) {
+  } else if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@gmail.com')) {
     $error = "Email must end with '@gmail.com'";
-  } else if(strlen($password) < 8) {
-    $error = "Password must be 8 characters";
-  } else if($password !== $confirmPassword) {
+  } else if (strlen($password) < 8) {
+    $error = "Password must be at least 8 characters";
+  } else if ($password !== $confirmPassword) {
     $error = "The password does not match";
-  } else if($gender !== 'Male' && $gender !== 'Female') {
+  } else if ($gender !== 'Male' && $gender !== 'Female') {
     $error = "Choose gender";
-  } else if( strtotime($dateOfBirth) === false || strtotime($dateOfBirth) >= strtotime(date('Y-m-d'))) {
-    $error = "Date of birth must be dates from past";
+  } else if (strtotime($dateOfBirth) === false || strtotime($dateOfBirth) >= strtotime(date('Y-m-d'))) {
+    $error = "Date of birth must be a valid date in the past";
   } else {
-    // amankan user input sebelum query ke dabes
-    $safeUsername = mysqli_real_escape_string($scann, $username);
-    $safeEmail = mysqli_real_escape_string($scann, $email);
-    $safeGender = mysqli_real_escape_string($scann, $gender);
-    $safeDoB = mysqli_real_escape_string($scann, $dateOfBirth);
+    // cek username atau email sudah dipakai atau belum
+    $checkStmt = mysqli_prepare($scann, "SELECT id FROM Users WHERE username = ? OR email = ? LIMIT 1");
+    mysqli_stmt_bind_param($checkStmt, "ss", $username, $email);
+    mysqli_stmt_execute($checkStmt);
+    $checkResult = mysqli_stmt_get_result($checkStmt);
 
-    $checkQuery = "SELECT id FROM Users WHERE username = '$safeUsername'
-                  OR email = '$safeEmail' LIMIT 1";
-    $checkResult = mysqli_query($scann, $checkQuery);
-
-    if(mysqli_num_rows($checkResult) > 0) {
-      $error = "Username or Email already use";
+    if (mysqli_num_rows($checkResult) > 0) {
+      mysqli_stmt_close($checkStmt);
+      $error = "Username or Email already in use";
     } else {
+      mysqli_stmt_close($checkStmt);
       $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-      $insertQuery = "INSERT INTO Users (username, email, password, gender, dateOfBirth, role)
-                      VAlUES ('$safeUsername', '$safeEmail', '$hashedPassword', '$safeGender', '$safeDoB', 'member')";
-      if (mysqli_query($scann,$insertQuery)) {
-        $_SESSION['user_id'] = mysqli_insert_id($scann);
-        $_SESSION['username'] = $safeUsername;
+      $role = 'member';
+      $insertStmt = mysqli_prepare($scann, "INSERT INTO Users (username, email, password, gender, dateOfBirth, role) VALUES (?, ?, ?, ?, ?, ?)");
+      mysqli_stmt_bind_param($insertStmt, "ssssss", $username, $email, $hashedPassword, $gender, $dateOfBirth, $role);
+
+      if (mysqli_stmt_execute($insertStmt)) {
+        $_SESSION['user_id'] = (int) mysqli_insert_id($scann);
+        $_SESSION['username'] = $username;
         $_SESSION['role'] = 'member';
+        mysqli_stmt_close($insertStmt);
 
         header("Location: catalog.php");
         exit;
       } else {
-        $error = "Something went wrong " . mysqli_error($scann);
+        $error = "Something went wrong: " . mysqli_error($scann);
+        mysqli_stmt_close($insertStmt);
       }
     }
   }

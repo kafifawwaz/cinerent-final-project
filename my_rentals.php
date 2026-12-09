@@ -7,6 +7,11 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+if (($_SESSION['role'] ?? '') === 'admin') {
+    header("Location: admin/dashboard.php");
+    exit;
+}
+
 $userId = (int) $_SESSION['user_id'];
 
 $query = "SELECT Rentals.id, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status,

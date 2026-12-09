@@ -144,7 +144,7 @@ $result = mysqli_query($scann, $query);
         </div>
 
         <?php if (!empty($message)) { ?>
-            <div class="admin-error"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
+            <div class="admin-error"><?php echo htmlspecialchars($message); ?></div>
         <?php } ?>
 
         <div class="genres-layout">
@@ -153,7 +153,7 @@ $result = mysqli_query($scann, $query);
                     <h2><?php echo $edit_genre !== null ? 'Edit Genre' : 'Add Genre'; ?></h2>
                     <div class="admin-form-group">
                         <label>Genre Name</label>
-                        <input type="text" name="genre_name" placeholder="Max 30 characters" maxlength="30" value="<?php echo htmlspecialchars($form_genre_name, ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="text" name="genre_name" placeholder="Max 30 characters" maxlength="30" value="<?php echo htmlspecialchars($form_genre_name); ?>">
                     </div>
                     <div class="admin-form-actions">
                         <?php if ($edit_genre !== null) { ?>
@@ -180,7 +180,7 @@ $result = mysqli_query($scann, $query);
                         <?php while ($row = mysqli_fetch_assoc($result)) { ?>
                             <tr>
                                 <td><?php echo (int) $row['id']; ?></td>
-                                <td><?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?php echo htmlspecialchars($row['name']); ?></td>
                                 <td class="cell-subtext"><?php echo (int) $row['total_films']; ?> films</td>
                                 <td>
                                     <div class="actions-cell">

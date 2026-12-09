@@ -6,9 +6,14 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+if (($_SESSION['role'] ?? '') === 'admin') {
+    header("Location: admin/dashboard.php");
+    exit;
+}
+
 $user_id = (int) $_SESSION['user_id'];
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $filmId = filter_input(INPUT_POST, 'filmId', FILTER_VALIDATE_INT);
 
     if (isset($_POST['add_to_cart']) && $filmId) {
@@ -35,8 +40,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
             mysqli_stmt_close($checkStatement);
         } else {
-            $_SESSION['cart_message'] = "Film is out of stock.";
+            $_SESSION['cart_error'] = "Film is out of stock.";
         }
+
+        header("Location: cart.php");
+        exit;
     }
 
     if (isset($_POST['remove_from_cart']) && $filmId) {
@@ -45,6 +53,75 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         mysqli_stmt_execute($delStatement);
         mysqli_stmt_close($delStatement);
         $_SESSION['cart_message'] = "Film removed from cart.";
+
+        header("Location: cart.php");
+        exit;
+    }
+
+    if (isset($_POST['confirm_checkout'])) {
+        mysqli_begin_transaction($scann);
+
+        try {
+            $lockQuery = "SELECT Films.id, Films.title, Films.stock
+                          FROM CartItems
+                          JOIN Films ON CartItems.filmId = Films.id
+                          WHERE CartItems.userId = ?
+                          FOR UPDATE";
+            $lockStmt = mysqli_prepare($scann, $lockQuery);
+            mysqli_stmt_bind_param($lockStmt, "i", $user_id);
+            mysqli_stmt_execute($lockStmt);
+            $checkoutItems = mysqli_fetch_all(mysqli_stmt_get_result($lockStmt), MYSQLI_ASSOC);
+            mysqli_stmt_close($lockStmt);
+
+            if (count($checkoutItems) === 0) {
+                throw new Exception("Your cart is empty.");
+            }
+
+            foreach ($checkoutItems as $item) {
+                if ((int) $item['stock'] <= 0) {
+                    throw new Exception("Sorry, '" . $item['title'] . "' is out of stock. Please remove it before checkout.");
+                }
+            }
+
+            $borrowedDate = date('Y-m-d');
+            $dueDate = date('Y-m-d', strtotime('+7 days'));
+            $status = 'borrowed';
+
+            $rentalStmt = mysqli_prepare($scann, "INSERT INTO Rentals (userId, borrowDate, dueDate, status) VALUES (?, ?, ?, ?)");
+            mysqli_stmt_bind_param($rentalStmt, "isss", $user_id, $borrowedDate, $dueDate, $status);
+            mysqli_stmt_execute($rentalStmt);
+            $rentalId = mysqli_insert_id($scann);
+            mysqli_stmt_close($rentalStmt);
+
+            $detailStmt = mysqli_prepare($scann, "INSERT INTO RentalDetails (rentalId, filmId) VALUES (?, ?)");
+            $updateStockStmt = mysqli_prepare($scann, "UPDATE Films SET stock = stock - 1 WHERE id = ?");
+
+            foreach ($checkoutItems as $item) {
+                $checkoutFilmId = (int) $item['id'];
+                mysqli_stmt_bind_param($detailStmt, "ii", $rentalId, $checkoutFilmId);
+                mysqli_stmt_execute($detailStmt);
+
+                mysqli_stmt_bind_param($updateStockStmt, "i", $checkoutFilmId);
+                mysqli_stmt_execute($updateStockStmt);
+            }
+            mysqli_stmt_close($detailStmt);
+            mysqli_stmt_close($updateStockStmt);
+
+            $clearCartStmt = mysqli_prepare($scann, "DELETE FROM CartItems WHERE userId = ?");
+            mysqli_stmt_bind_param($clearCartStmt, "i", $user_id);
+            mysqli_stmt_execute($clearCartStmt);
+            mysqli_stmt_close($clearCartStmt);
+
+            mysqli_commit($scann);
+
+            header("Location: my_rentals.php");
+            exit;
+        } catch (Exception $e) {
+            mysqli_rollback($scann);
+            $_SESSION['cart_error'] = $e->getMessage();
+            header("Location: cart.php");
+            exit;
+        }
     }
 
     header("Location: cart.php");
@@ -52,7 +129,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 $message = $_SESSION['cart_message'] ?? '';
-unset($_SESSION['cart_message']);
+$error = $_SESSION['cart_error'] ?? '';
+unset($_SESSION['cart_message'], $_SESSION['cart_error']);
 
 $cartQuery = "SELECT Films.id, Films.title, 
             Films.director, Films.releaseYear, Films.stock, Films.imageURL, Genre.name AS genreName, CartItems.addedDate
@@ -97,6 +175,10 @@ foreach ($cartItems as $item) {
             <div class="cart-message"><?php echo htmlspecialchars($message); ?></div>
         <?php } ?>
 
+        <?php if (!empty($error)) { ?>
+            <div class="cart-error"><?php echo htmlspecialchars($error); ?></div>
+        <?php } ?>
+
         <?php if (count($cartItems) > 0) { ?>
             <div class="cart-list">
                 <?php foreach ($cartItems as $item) { ?>
@@ -117,7 +199,7 @@ foreach ($cartItems as $item) {
                         </div>
                         <form action="cart.php" method="POST">
                             <input type="hidden" name="filmId" value="<?php echo (int) $item['id']; ?>">
-                            <button type="submit" name="remove_from_cart" class="primary-button">Remove</button>
+                            <button type="submit" name="remove_from_cart" class="remove-button">Remove</button>
                         </form>
                     </div>
                 <?php } ?>
@@ -137,11 +219,13 @@ foreach ($cartItems as $item) {
                     <span class="summary-value"><?php echo date('d M Y', strtotime('+7 days')); ?></span>
                 </div>
                 <?php if ($hasOutOfStock) { ?>
-                    <p class="cart-message" style="color: #ef4444; margin-top: 12px;">
+                    <div class="cart-error">
                         One or more films in your cart are out of stock. Please remove them before proceeding to checkout.
-                    </p>
+                    </div>
                 <?php } else { ?>
-                    <a href="checkout.php" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</a>
+                    <form action="cart.php" method="POST">
+                        <button type="submit" name="confirm_checkout" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</button>
+                    </form>
                 <?php } ?>
             </div>
         <?php } else { ?>

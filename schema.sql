@@ -81,7 +81,7 @@ CREATE TABLE RentalDetails (
 
 -- 1. Account Admin Default [pw : Admin@1234]
 INSERT INTO Users (username, email, password, gender, dateOfBirth, role) VALUES
-('admin', 'admin@cinerent.com', '$2a$12$WbQEZ4ok5VMe6/evcnKowOr6mp2DotJHkz3v90EbDFWFZnO/Mqzxq', 'Male', '2005-05-05', 'admin');
+('admin', 'admin@gmail.com', '$2a$12$WbQEZ4ok5VMe6/evcnKowOr6mp2DotJHkz3v90EbDFWFZnO/Mqzxq', 'Male', '2005-05-05', 'admin');
 
 -- 2. Genre Film
 INSERT INTO Genre (name) VALUES

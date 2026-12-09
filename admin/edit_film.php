@@ -37,9 +37,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
     $imageURL = trim($_POST['imageURL'] ?? '');
     $currentYear = (int) date('Y');
 
+    // pastikan genreId ada di tabel Genre
+    $genreValid = false;
+    if ($genreId) {
+        $cekGenre = mysqli_prepare($scann, "SELECT id FROM Genre WHERE id = ?");
+        mysqli_stmt_bind_param($cekGenre, "i", $genreId);
+        mysqli_stmt_execute($cekGenre);
+        $genreValid = mysqli_num_rows(mysqli_stmt_get_result($cekGenre)) > 0;
+        mysqli_stmt_close($cekGenre);
+    }
+
     if (strlen($title) < 3 || strlen($title) > 50) {
         $error = "Title must be between 3 and 50 characters.";
-    } else if (!$genreId) {
+    } else if (!$genreValid) {
         $error = "Please select a valid genre.";
     } else if (empty($director) || strlen($director) > 50) {
         $error = "Director is required (max 50 characters).";
@@ -111,64 +121,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
 <body>
     <?php include '../includes/header.php'; ?>
 
-    <main class="page-container">
+    <main class="admin-container">
         <div class="admin-header">
-            <h1>Edit Film: <?= htmlspecialchars($film['title']) ?></h1>
-            <a href="manage_films.php" class="secondary-button">&larr; Back to Manage Films</a>
+            <div class="admin-header-text">
+                <h1>Edit Film</h1>
+                <a href="manage_films.php" class="secondary-button" style="padding: 0; align-self: flex-start;">&larr; Back to Manage Films</a>
+            </div>
         </div>
 
         <?php if (!empty($error)) { ?>
-            <p style="color: #ef4444; margin: 12px 0;"><strong><?= htmlspecialchars($error) ?></strong></p>
+            <div class="admin-error"><?= htmlspecialchars($error) ?></div>
         <?php } ?>
 
-        <form action="edit_film.php?id=<?= (int) $film['id'] ?>" method="POST" class="admin-form">
-            <div class="input-group">
-                <label for="title">Title (3–50 chars)</label>
+        <form action="edit_film.php?id=<?= (int) $film['id'] ?>" method="POST" class="admin-form-card">
+            <div class="admin-form-group">
+                <label for="title">Film Title *</label>
                 <input type="text" id="title" name="title" maxlength="50" value="<?= htmlspecialchars($film['title']) ?>" required>
             </div>
 
-            <div class="input-group">
-                <label for="genreId">Genre</label>
-                <select id="genreId" name="genreId" required>
-                    <?php foreach ($genres as $g) { ?>
-                        <option value="<?= (int) $g['id'] ?>" <?= ($g['id'] == $film['genreId']) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($g['name']) ?>
-                        </option>
-                    <?php } ?>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label for="director">Director</label>
-                <input type="text" id="director" name="director" maxlength="50" value="<?= htmlspecialchars($film['director']) ?>" required>
-            </div>
-
-            <div class="input-group">
-                <label for="releaseYear">Release Year</label>
-                <input type="number" id="releaseYear" name="releaseYear" min="1888" max="<?= date('Y') ?>" value="<?= htmlspecialchars((string) $film['releaseYear']) ?>" required>
-            </div>
-
-            <div class="input-group">
-                <label for="stock">Stock</label>
-                <input type="number" id="stock" name="stock" min="0" value="<?= htmlspecialchars((string) $film['stock']) ?>" required>
-            </div>
-
-            <div class="input-group">
-                <label for="description">Description</label>
+            <div class="admin-form-group">
+                <label for="description">Description *</label>
                 <textarea id="description" name="description" rows="4" maxlength="300" required><?= htmlspecialchars($film['description'] ?? '') ?></textarea>
             </div>
 
-            <div class="input-group">
-                <label>Current Poster Preview</label><br>
-                <img src="<?= htmlspecialchars($film['imageURL']) ?>" alt="Current Poster" width="100" style="margin: 8px 0;">
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label for="director">Director *</label>
+                    <input type="text" id="director" name="director" maxlength="50" value="<?= htmlspecialchars($film['director']) ?>" required>
+                </div>
+
+                <div class="admin-form-group">
+                    <label for="releaseYear">Release Year *</label>
+                    <input type="number" id="releaseYear" name="releaseYear" min="1888" max="<?= date('Y') ?>" value="<?= htmlspecialchars((string) $film['releaseYear']) ?>" required>
+                </div>
             </div>
 
-            <div class="input-group">
-                <label for="imageURL">Poster Image URL</label>
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label for="stock">Stock *</label>
+                    <input type="number" id="stock" name="stock" min="0" value="<?= htmlspecialchars((string) $film['stock']) ?>" required>
+                </div>
+
+                <div class="admin-form-group">
+                    <label for="genreId">Genre *</label>
+                    <select id="genreId" name="genreId" required>
+                        <?php foreach ($genres as $g) { ?>
+                            <option value="<?= (int) $g['id'] ?>" <?= ($g['id'] == $film['genreId']) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($g['name']) ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="admin-form-group">
+                <label>Current Poster Preview</label>
+                <img class="admin-poster" src="<?= htmlspecialchars($film['imageURL']) ?>" alt="Current Poster">
+            </div>
+
+            <div class="admin-form-group">
+                <label for="imageURL">Poster Image URL *</label>
                 <input type="url" id="imageURL" name="imageURL" value="<?= htmlspecialchars($film['imageURL']) ?>" required>
             </div>
 
-            <button type="submit" name="update_film" class="primary-button">Update Film</button>
+            <div class="admin-form-actions">
+                <button type="submit" name="update_film" class="primary-button">&#10003; Save Changes</button>
+                <a href="manage_films.php" class="third-button">Cancel</a>
+            </div>
         </form>
     </main>
 

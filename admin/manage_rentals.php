@@ -3,7 +3,7 @@
 require_once 'auth_check.php';
 
 $query = "SELECT Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, 
-        Rentals.status, GROUP_CONCAT(Films.title SEPARATOR ', ') AS film_list
+        Rentals.status, GROUP_CONCAT(Films.title SEPARATOR '||') AS film_list
         FROM Rentals
         JOIN Users
         ON Rentals.userId = Users.id
@@ -55,32 +55,38 @@ $total_rentals = mysqli_num_rows($result);
                     <th>Status</th>
                 </tr>
 
-                <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-                    <?php
-                        $isReturned = strtolower($row['status']) === 'returned';
-                        $films = !empty($row['film_list']) ? explode(', ', $row['film_list']) : [];
-                    ?>
+                <?php if ($total_rentals > 0) { ?>
+                    <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                        <?php
+                            $isReturned = strtolower($row['status']) === 'returned';
+                            $films = !empty($row['film_list']) ? explode('||', $row['film_list']) : [];
+                        ?>
+                        <tr>
+                            <td><?php echo (int) $row['id']; ?></td>
+                            <td>
+                                <strong><?php echo htmlspecialchars($row['username']); ?></strong>
+                                <div class="cell-subtext"><?php echo htmlspecialchars($row['email']); ?></div>
+                            </td>
+                            <td>
+                                <div class="film-chips">
+                                    <?php foreach ($films as $filmTitle) { ?>
+                                        <span class="film-chip"><?php echo htmlspecialchars($filmTitle); ?></span>
+                                    <?php } ?>
+                                </div>
+                            </td>
+                            <td><?php echo $row['borrowDate'] ? date('d M Y', strtotime($row['borrowDate'])) : '-'; ?></td>
+                            <td><?php echo $row['dueDate'] ? date('d M Y', strtotime($row['dueDate'])) : '-'; ?></td>
+                            <td><?php echo $row['returnDate'] ? date('d M Y', strtotime($row['returnDate'])) : '-'; ?></td>
+                            <td>
+                                <span class="<?php echo $isReturned ? 'badge-returned' : 'badge-active'; ?>">
+                                    <?php echo $isReturned ? 'Returned' : 'Active'; ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                <?php } else { ?>
                     <tr>
-                        <td><?php echo (int) $row['id']; ?></td>
-                        <td>
-                            <strong><?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8'); ?></strong>
-                            <div class="cell-subtext"><?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?></div>
-                        </td>
-                        <td>
-                            <div class="film-chips">
-                                <?php foreach ($films as $filmTitle) { ?>
-                                    <span class="film-chip"><?php echo htmlspecialchars($filmTitle, ENT_QUOTES, 'UTF-8'); ?></span>
-                                <?php } ?>
-                            </div>
-                        </td>
-                        <td><?php echo $row['borrowDate'] ? date('d M Y', strtotime($row['borrowDate'])) : '-'; ?></td>
-                        <td><?php echo $row['dueDate'] ? date('d M Y', strtotime($row['dueDate'])) : '-'; ?></td>
-                        <td><?php echo $row['returnDate'] ? date('d M Y', strtotime($row['returnDate'])) : '-'; ?></td>
-                        <td>
-                            <span class="<?php echo $isReturned ? 'badge-returned' : 'badge-active'; ?>">
-                                <?php echo $isReturned ? 'Returned' : 'Active'; ?>
-                            </span>
-                        </td>
+                        <td colspan="7" style="text-align: center;">No rental transactions found.</td>
                     </tr>
                 <?php } ?>
             </table>

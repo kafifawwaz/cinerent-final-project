@@ -34,7 +34,9 @@ if ($result) {
         </p>
         <div class="button-wrapper">
           <a class="primary-button" href="catalog.php">Browse Catalog</a>
-          <a class="third-button" href="register.php">Join Free</a>
+          <?php if (!isset($_SESSION['user_id'])) { ?>
+            <a class="third-button" href="register.php">Join Free</a>
+          <?php } ?>
         </div>
       </div>
     </section>
@@ -50,30 +52,32 @@ if ($result) {
 
         <?php
             foreach ($films as $film) {
+              $stockClass = 'stock-available';
+              $stockText = '&#10003; Available (' . (int) $film['stock'] . ')';
+              if ($film['stock'] <= 0) {
+                  $stockClass = 'stock-out';
+                  $stockText = 'Out of stock';
+              } else if ($film['stock'] <= 3) {
+                  $stockClass = 'stock-low';
+                  $stockText = '&#9888; Low stock (' . (int) $film['stock'] . ')';
+              }
         ?>
             <div class="movie">
-                    <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">                <div class="movie-details">
+                <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
+                <div class="movie-details">
                     <div class="genre-list">
                         <span class="genre"><?php echo htmlspecialchars($film['genreName']); ?></span>
                     </div>
                     <div class="movie-title-wrapper">
-                        <h3 class="movie-title"><?php echo htmlspecialchars($film['title'])?></h3>
-                        <span class="movie-year"><?php echo htmlspecialchars($film['releaseYear'])?></span>
+                        <h3 class="movie-title"><?php echo htmlspecialchars($film['title']); ?></h3>
+                        <span class="movie-year"><?php echo htmlspecialchars((string) $film['releaseYear']); ?></span>
                     </div>
 
                     <div class="movie-info">
-                        <div class="movie-stock">
-                            <?php 
-                                if ($film['stock'] <= 0) {
-                                    echo 'Not available';
-                                } else if ($film['stock'] <= 3) {
-                                    echo "Low Stock (" . $film['stock'] . ")";
-                                } else {
-                                    echo "Available (" . $film['stock'] . ")";
-                                }
-                            ?>
+                        <div class="movie-stock <?php echo $stockClass; ?>">
+                            <?php echo $stockText; ?>
                         </div>
-                        <a class="view-detail-button" href="film_detail.php?id=<?php echo $film['id']; ?>">View Detail</a>
+                        <a class="view-detail-button" href="film_detail.php?id=<?php echo (int) $film['id']; ?>">View Detail</a>
                     </div>
                 </div>
             </div>
@@ -81,7 +85,7 @@ if ($result) {
 
       </div>
       <div class="button-wrapper">
-        <a class="third-button" href="catalog.php">View Full Catalog -></a>
+        <a class="third-button" href="catalog.php">View Full Catalog &rarr;</a>
       </div>
     </main>
 

@@ -18,7 +18,7 @@ $authUser = mysqli_fetch_assoc(mysqli_stmt_get_result($authStatement));
 mysqli_stmt_close($authStatement);
 
 if (!$authUser || $authUser['role'] !== 'admin') {
-    header("Locaton: ../index.php");
+    header("Location: ../index.php");
     exit;
 }
 

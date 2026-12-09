@@ -1,3 +1,9 @@
+.footer-wrap {
+  width: 100%;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--primary-bg);
+}
+
 .footer {
   display: flex;
   justify-content: space-around;
@@ -6,8 +12,6 @@
   flex-wrap: wrap;
   gap: 2rem;
   width: 100%;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
   padding: 3rem;
 }
 
@@ -39,4 +43,13 @@
 
 .footer a:hover {
   color: var(--text-color);
+}
+
+.footer-bottom {
+  width: 100%;
+  text-align: center;
+  padding: 1rem 2rem;
+  border-top: 1px solid #222222;
+  color: var(--text-secondary-color);
+  font-size: 0.8rem;
 }

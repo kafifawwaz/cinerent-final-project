@@ -1,12 +1,10 @@
 <?php
 include './Config/database.php';
 
-// Fitur search filter (judul / sutradara), genre, dan sorting -> titleAscending & titleDescending
 $search = trim($_GET['search'] ?? '');
 $genreFilter = filter_input(INPUT_GET, 'genre', FILTER_VALIDATE_INT);
 $sort = $_GET['sort'] ?? 'titleAscending';
 
-// Variable penampung syarat WHERE, nilai parameter, dan tipe data
 $kondisiFilter = [];
 $nilaiFilter = [];
 $tipeData = '';
@@ -25,7 +23,13 @@ if ($genreFilter) {
     $tipeData .= 'i';
 }
 
-$orderBy = ($sort === 'titleDescending') ? "Films.title DESC" : "Films.title ASC";
+$orderByMap = [
+    'titleAscending'  => 'Films.title ASC',
+    'titleDescending' => 'Films.title DESC',
+    'yearNewest'      => 'Films.releaseYear DESC, Films.title ASC',
+    'yearOldest'      => 'Films.releaseYear ASC, Films.title ASC'
+];
+$orderBy = $orderByMap[$sort] ?? 'Films.title ASC';
 
 $query = "SELECT Films.*, Genre.name AS genreName
           FROM Films
@@ -90,43 +94,52 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
                 <select name="sort" id="sort">
                     <option value="titleAscending" <?php echo ($sort === 'titleAscending') ? 'selected' : ''; ?>>Title A-Z</option>
                     <option value="titleDescending" <?php echo ($sort === 'titleDescending') ? 'selected' : ''; ?>>Title Z-A</option>
+                    <option value="yearNewest" <?php echo ($sort === 'yearNewest') ? 'selected' : ''; ?>>Newest Year</option>
+                    <option value="yearOldest" <?php echo ($sort === 'yearOldest') ? 'selected' : ''; ?>>Oldest Year</option>
                 </select>
             </div>
             <button type="submit" class="primary-button">Filter</button>
-            <button type="button" class="third-button" onclick="window.location.href='catalog.php'">Reset</button>
+            <a href="catalog.php" class="third-button">Reset</a>
         </form>
     
-        <div class="movie-list">
-            <?php foreach ($films as $film) { ?>
-                <div class="movie">
-                    <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
-                    <div class="movie-details">
-                        <div class="genre-list">
-                            <span class="genre"><?php echo htmlspecialchars($film['genreName']); ?></span>
-                        </div>
-                        <div class="movie-title-wrapper">
-                            <h3 class="movie-title"><?php echo htmlspecialchars($film['title']); ?></h3>
-                            <span class="movie-year"><?php echo htmlspecialchars($film['releaseYear']) . " - " . htmlspecialchars($film["director"]); ?></span>
-                        </div>
-
-                        <div class="movie-info">
-                            <div class="movie-stock">
-                                <?php 
-                                    if ($film['stock'] <= 0) {
-                                        echo htmlspecialchars('Not available');
-                                    } else if ($film['stock'] <= 3) {
-                                        echo htmlspecialchars("Low Stock (" . $film['stock'] . ")");
-                                    } else {
-                                        echo htmlspecialchars("Available (" . $film['stock'] . ")");
-                                    }
-                                ?>
+        <?php if (count($films) > 0) { ?>
+            <div class="movie-list">
+                <?php foreach ($films as $film) { ?>
+                    <?php
+                        $stockClass = 'stock-available';
+                        $stockText = '&#10003; Available';
+                        if ($film['stock'] <= 0) {
+                            $stockClass = 'stock-out';
+                            $stockText = 'Out of stock';
+                        } else if ($film['stock'] <= 3) {
+                            $stockClass = 'stock-low';
+                            $stockText = '&#9888; Low (' . (int) $film['stock'] . ')';
+                        }
+                    ?>
+                    <div class="movie">
+                        <img src="<?php echo htmlspecialchars($film['imageURL'] ?? ''); ?>" alt="<?php echo htmlspecialchars($film['title']); ?>">
+                        <div class="movie-details">
+                            <div class="genre-list">
+                                <span class="genre"><?php echo htmlspecialchars($film['genreName']); ?></span>
                             </div>
-                            <a class="view-detail-button" href="film_detail.php?id=<?php echo $film['id']; ?>">View Detail</a>
+                            <div class="movie-title-wrapper">
+                                <h3 class="movie-title"><?php echo htmlspecialchars($film['title']); ?></h3>
+                                <span class="movie-year"><?php echo htmlspecialchars((string) $film['releaseYear']) . " &middot; " . htmlspecialchars($film["director"]); ?></span>
+                            </div>
+
+                            <div class="movie-info">
+                                <div class="movie-stock <?php echo $stockClass; ?>">
+                                    <?php echo $stockText; ?>
+                                </div>
+                                <a class="view-detail-button" href="film_detail.php?id=<?php echo (int) $film['id']; ?>">View Detail</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            <?php } ?>
-        </div>
+                <?php } ?>
+            </div>
+        <?php } else { ?>
+            <p class="empty-catalog">No films matched your filter criteria.</p>
+        <?php } ?>
     </main>
     <?php include './includes/footer.php'; ?>
 </body>

@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
     }
 }
 
-$query = "SELECT id, username, email, gender, dateOfBirth, role
+$query = "SELECT id, username, email, gender, dateOfBirth, role, createdAt
         FROM Users
         ORDER BY id";
 $result = mysqli_query($scann, $query);
@@ -59,37 +59,39 @@ $total_users = mysqli_num_rows($result);
         </div>
 
         <?php if (!empty($message)) { ?>
-            <div class="admin-error"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
+            <div class="admin-error"><?php echo htmlspecialchars($message); ?></div>
         <?php } ?>
 
         <div class="admin-table-wrap">
             <table class="admin-table">
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>Username</th>
                     <th>Email</th>
                     <th>Gender</th>
                     <th>Date of Birth</th>
                     <th>Role</th>
-                    <th>Actions</th>
+                    <th>Joined</th>
+                    <th>Action</th>
                 </tr>
 
                 <?php while ($row = mysqli_fetch_assoc($result)) { ?>
                     <?php $isSelf = ((int) $row['id'] === (int) $_SESSION['user_id']); ?>
                     <tr>
                         <td><?php echo (int) $row['id']; ?></td>
-                        <td><strong><?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
-                        <td><?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td><?php echo htmlspecialchars($row['gender'], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><strong><?php echo htmlspecialchars($row['username']); ?></strong></td>
+                        <td><?php echo htmlspecialchars($row['email']); ?></td>
+                        <td><?php echo htmlspecialchars($row['gender'] ?? '-'); ?></td>
                         <td><?php echo $row['dateOfBirth'] ? date('d M Y', strtotime($row['dateOfBirth'])) : '-'; ?></td>
                         <td>
-                            <span class="<?php echo $row['role'] === 'admin' ? 'badge-active' : 'badge-returned'; ?>">
-                                <?php echo htmlspecialchars(ucfirst($row['role']), ENT_QUOTES, 'UTF-8'); ?>
+                            <span class="badge <?php echo $row['role'] === 'admin' ? 'badge-admin' : 'badge-member'; ?>">
+                                <?php echo htmlspecialchars(ucfirst($row['role'])); ?>
                             </span>
                         </td>
+                        <td><?php echo !empty($row['createdAt']) ? date('d M Y', strtotime($row['createdAt'])) : '-'; ?></td>
                         <td>
                             <?php if ($isSelf) { ?>
-                                <span class="cell-subtext">Current Account</span>
+                                <span class="cell-subtext">You</span>
                             <?php } else { ?>
                                 <form method="POST" style="display: inline;">
                                     <input type="hidden" name="user_id" value="<?php echo (int) $row['id']; ?>">

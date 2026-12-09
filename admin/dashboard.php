@@ -3,7 +3,7 @@ require_once 'auth_check.php';
 
 // fetch data dari database langsung
 $totalFilms   = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Films"))['total'];
-$rentalAktif  = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Rentals WHERE status = 'borrowed'"))['total'];
+$rentalAktif  = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Rentals WHERE LOWER(status) != 'returned'"))['total'];
 $totalMembers = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Users WHERE role = 'member'"))['total'];
 $totalGenre   = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Genre"))['total'];
 $totalRentals = mysqli_fetch_assoc(mysqli_query($scann, "SELECT COUNT(*) AS total FROM Rentals"))['total'];

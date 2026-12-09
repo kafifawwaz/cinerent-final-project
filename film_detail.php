@@ -1,19 +1,23 @@
 <?php
 include './Config/database.php';
 
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);$film = null;
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$film = null;
 
-if ($id) {$query = "SELECT Films.*, Genre.name AS genreName
+if ($id) {
+    $query = "SELECT Films.*, Genre.name AS genreName
             FROM Films
             JOIN Genre ON Films.genreId = Genre.id
             WHERE Films.id = ?";
-    $statement = mysqli_prepare($scann,$query);
+    $statement = mysqli_prepare($scann, $query);
     mysqli_stmt_bind_param($statement, "i", $id);
     mysqli_stmt_execute($statement);
     $hasil = mysqli_stmt_get_result($statement);
     $film = mysqli_fetch_assoc($hasil);
     mysqli_stmt_close($statement);
 }
+
+$isAdmin = isset($_SESSION['user_id']) && (($_SESSION['role'] ?? '') === 'admin');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -48,10 +52,12 @@ if ($id) {$query = "SELECT Films.*, Genre.name AS genreName
                         <p><strong>Release Year</strong> <?php echo htmlspecialchars((string) $film['releaseYear']); ?></p>
                         <p><strong>Stock</strong>
                             <?php 
-                                if ($film['stock'] <= 0) { echo htmlspecialchars('Not available'); } else if ($film['stock'] <= 3) {
-                                    echo htmlspecialchars("Low Stock (" . $film['stock'] . " Copies)");
+                                if ($film['stock'] <= 0) {
+                                    echo '<span class="stock-out">Out of stock</span>';
+                                } else if ($film['stock'] <= 3) {
+                                    echo '<span class="stock-low">&#9888; Low Stock (' . (int) $film['stock'] . ' copies)</span>';
                                 } else {
-                                    echo htmlspecialchars("Available (" . $film['stock'] . " Copies)");
+                                    echo '<span class="stock-available">&#10003; Available (' . (int) $film['stock'] . ' copies)</span>';
                                 }
                             ?>
                         </p>
@@ -61,13 +67,15 @@ if ($id) {$query = "SELECT Films.*, Genre.name AS genreName
                         <p><?php echo htmlspecialchars($film['description'] ?? 'No description available.'); ?></p>
                     </div>
                         
-                    <?php if ($film['stock'] > 0) { ?>
-                        <form action="cart.php" method="POST">
-                            <input type="hidden" name="filmId" value="<?php echo (int) $film['id']; ?>">
-                            <button type="submit" name="add_to_cart" class="add-to-cart">+ Add to Cart</button>
-                        </form>
-                    <?php } else { ?>
-                        <p><em>Out of stock</em></p>
+                    <?php if (!$isAdmin) { ?>
+                        <?php if ($film['stock'] > 0) { ?>
+                            <form action="cart.php" method="POST">
+                                <input type="hidden" name="filmId" value="<?php echo (int) $film['id']; ?>">
+                                <button type="submit" name="add_to_cart" class="add-to-cart">+ Add to Cart</button>
+                            </form>
+                        <?php } else { ?>
+                            <p class="stock-out"><em>Out of stock</em></p>
+                        <?php } ?>
                     <?php } ?>
                 </div>
             </div>

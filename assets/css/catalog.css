@@ -49,3 +49,9 @@
     align-items: center;
     justify-content: center;
 }
+
+.empty-catalog {
+    text-align: center;
+    color: var(--text-secondary-color);
+    padding: 48px 16px;
+}

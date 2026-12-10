@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_film'])) {
             if ($pernahDisewa) {
                 $_SESSION['admin_film_message'] = "Cannot delete film because it has existing rental records.";
             } else {
-                // clear dari keranjang user (kalau ada) biar gak kena Foreign Key erro
+                // clear dari keranjang user (kalau ada) biar gak kena Foreign Key error
                 $hapusCart = mysqli_prepare($scann, "DELETE FROM CartItems WHERE filmId = ?");
                 mysqli_stmt_bind_param($hapusCart, "i", $hapusId);
                 mysqli_stmt_execute($hapusCart);
@@ -70,7 +70,7 @@ $query = "SELECT Films.*, Genre.name AS genreName
 if (count($kondisi) > 0) {
     $query .= " WHERE " . implode(" AND ", $kondisi);
 }
-$query .= " ORDER BY Films.id DESC";
+$query .= " ORDER BY Films.id ASC";
 
 $statement = mysqli_prepare($scann, $query);
 if (count($nilai) > 0) {

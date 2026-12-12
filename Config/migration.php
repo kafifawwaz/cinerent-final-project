@@ -12,7 +12,7 @@ $create_users_table =
     dateOfBirth DATE NOT NULL,
     role VARCHAR(10) NOT NULL DEFAULT 'member',
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id
+    PRIMARY KEY (id)
 )";
 
 $create_genre_table = 
@@ -101,7 +101,7 @@ $cekUsers = mysqli_query($scann, "SELECT id FROM Users LIMIT 1");
 if (mysqli_num_rows($cekUsers) == 0) {
     $statementUsers = mysqli_prepare(
         $scann,
-        "INSERT INTO Users (username, email, password, gender, dataOfBirth, role)
+        "INSERT INTO Users (username, email, password, gender, dateOfBirth, role)
         VALUES (?,?,?,?,?,?)"
     );
     $username = 'admin';
@@ -111,9 +111,9 @@ if (mysqli_num_rows($cekUsers) == 0) {
     $dateOfBirth = '2005-05-05';
     $role = 'admin';
 
-    mysqli_stmt_bind_param($stmtUser, "ssssss", $username, $email, $password, $gender, $dob, $role);
-    mysqli_stmt_execute($stmtUser);
-    mysqli_stmt_close($stmtUser);
+    mysqli_stmt_bind_param($statementUsers, "ssssss", $username, $email, $password, $gender, $dateOfBirth, $role);
+    mysqli_stmt_execute($statementUsers);
+    mysqli_stmt_close($statementUsers);
 }
 
 // Seed Genre Film (10 Genre)
@@ -132,8 +132,7 @@ if (mysqli_num_rows($cekGenre) == 0) {
         'Animation'
     ];
 
-    $statementGenre = mysqli_prepare($scan, "INSERT INTO Genre (name) VALUES (?)"
-    );
+    $statementGenre = mysqli_prepare($scann, "INSERT INTO Genre (name) VALUES (?)");
     foreach ($genre as $genreName) {
         mysqli_stmt_bind_param($statementGenre, 's', $genreName);
         mysqli_stmt_execute($statementGenre);
@@ -142,10 +141,10 @@ if (mysqli_num_rows($cekGenre) == 0) {
 }
 
 // Seed Data Film (18 Film)
-$cekFilms = mysqli_prepare($scann, "SELCT id FROM Films LIMIT 1");
+$cekFilms = mysqli_query($scann, "SELECT id FROM Films LIMIT 1");
 if (mysqli_num_rows($cekFilms) == 0) {
     $films = [
-    ['Forrest Gump', 'The presidencies of Kennedy and Johnson, the Vietnam War, and other historical events unfold from the perspective of an Alabama man with an IQ of 75.', 'Robert Zemeckis', 1994, 5, 2, 'https://upload.wikimedia.org/wikipedia/en/6/67/Forrest_Gump_poster.jpg'],
+        ['Forrest Gump', 'The presidencies of Kennedy and Johnson, the Vietnam War, and other historical events unfold from the perspective of an Alabama man with an IQ of 75.', 'Robert Zemeckis', 1994, 5, 2, 'https://upload.wikimedia.org/wikipedia/en/6/67/Forrest_Gump_poster.jpg'],
         ['Get Out', 'A young African-American visits his white girlfriend\'s parents for the weekend, where his uneasiness about their reception eventually reaches a boiling point.', 'Jordan Peele', 2017, 3, 3, 'https://thumb.wikimedia.org/wikipedia/en/thumb/a/a3/Get_Out_poster.png/250px-Get_Out_poster.png'],
         ['Hereditary', 'A grieving family is haunted by tragic and disturbing occurrences after the death of their secretive grandmother.', 'Ari Aster', 2018, 4, 3, 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d9/Hereditary.png/250px-Hereditary.png'],
         ['Home Alone', 'An eight-year-old troublemaker must protect his house from a pair of burglars when he is accidentally left home alone by his family during Christmas vacation.', 'Chris Columbus', 1990, 6, 4, 'https://upload.wikimedia.org/wikipedia/en/7/76/Home_alone_poster.jpg'],
@@ -167,7 +166,7 @@ if (mysqli_num_rows($cekFilms) == 0) {
 
     $statementFilm = mysqli_prepare(
         $scann,
-        "INSERT INTO FIlms (title, description, director, releaseYear, stock, genreId, imageURL) 
+        "INSERT INTO Films (title, description, director, releaseYear, stock, genreId, imageURL) 
         VALUES (?,?,?,?,?,?,?)"
     );
 
@@ -177,4 +176,3 @@ if (mysqli_num_rows($cekFilms) == 0) {
     }
     mysqli_stmt_close($statementFilm);
 }
-

@@ -3,17 +3,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$host = 'localhost';
-$user = 'root';
-$pass = "";
-$db = 'cinerent';
+// buat running database connection & auto-migration + seeding
+require_once __DIR__ . '/migration.php';
 
-$scann = mysqli_connect($host, $user, $pass, $db);
-
-if (!$scann) {
-    die("Connection Failed: " . mysqli_connect_error());
-}
-
+// Auto-login kalo cookie Remember Me (user_id) masih aktif
 if (!isset($_SESSION['user_id']) && isset($_COOKIE['user_id'])) {
     $cookieUserId = (int) $_COOKIE['user_id'];
     if ($cookieUserId > 0) {

@@ -33,29 +33,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $error = "Date of birth must be a valid date in the past";
   } else {
     // cek username atau email sudah dipakai atau belum
-    $checkStmt = mysqli_prepare($scann, "SELECT id FROM Users WHERE username = ? OR email = ? LIMIT 1");
+    $checkStmt = mysqli_prepare($scann, "SELECT username, email FROM Users WHERE username = ? OR email = ?");
     mysqli_stmt_bind_param($checkStmt, "ss", $username, $email);
     mysqli_stmt_execute($checkStmt);
     $checkResult = mysqli_stmt_get_result($checkStmt);
 
-    if (mysqli_num_rows($checkResult) > 0) {
-      mysqli_stmt_close($checkStmt);
-      $error = "Username or Email already in use";
+    $usernameTaken = false;
+    $emailTaken = false;
+
+    while ($row = mysqli_fetch_assoc($checkResult)) {
+        if (strcasecmp($row['username'], $username) === 0) {
+            $usernameTaken = true;
+        }
+        if (strcasecmp($row['email'], $email) === 0) {
+            $emailTaken = true;
+        }
+    }
+    mysqli_stmt_close($checkStmt);
+
+    if ($usernameTaken && $emailTaken) {
+        $error = "Username and Email are already in use";
+    } else if ($usernameTaken) {
+        $error = "Username is already taken";
+    } else if ($emailTaken) {
+        $error = "Email is already registered";
     } else {
-      mysqli_stmt_close($checkStmt);
-      $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-      $role = 'member';
-      $insertStmt = mysqli_prepare($scann, "INSERT INTO Users (username, email, password, gender, dateOfBirth, role) VALUES (?, ?, ?, ?, ?, ?)");
-      mysqli_stmt_bind_param($insertStmt, "ssssss", $username, $email, $hashedPassword, $gender, $dateOfBirth, $role);
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $role = 'member';
+        $insertStmt = mysqli_prepare($scann, "INSERT INTO Users (username, email, password, gender, dateOfBirth, role) VALUES (?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($insertStmt, "ssssss", $username, $email, $hashedPassword, $gender, $dateOfBirth, $role);
 
       if (mysqli_stmt_execute($insertStmt)) {
         $_SESSION['user_id'] = (int) mysqli_insert_id($scann);
         $_SESSION['username'] = $username;
         $_SESSION['role'] = 'member';
         mysqli_stmt_close($insertStmt);
-
         header("Location: catalog.php");
         exit;
+        
       } else {
         $error = "Something went wrong: " . mysqli_error($scann);
         mysqli_stmt_close($insertStmt);

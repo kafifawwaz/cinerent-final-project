@@ -85,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register - Cinerent</title>
+  <title>Register - CineRent</title>
   <link rel="stylesheet" href="./assets/css/style.css">
   <link rel="stylesheet" href="./assets/css/register.css">
   <link rel="stylesheet" href="./assets/css/header.css">
@@ -96,7 +96,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   <div class="register-wrap">
     <form action="register.php" method="POST" class="registerForm">
-      <h1>Cinerent</h1>
+      <h1>CineRent</h1>
       <h2>Create Account</h2>
       <p class="join">Join CineRent and start renting today</p>
 

@@ -224,7 +224,7 @@ foreach ($cartItems as $item) {
                     </div>
                 <?php } else { ?>
                     <form action="cart.php" method="POST">
-                        <button type="submit" name="confirm_checkout" class="checkout-button">&#10003; Checkout &mdash; Confirm Rental</button>
+                        <button type="submit" name="confirm_checkout" class="checkout-button">&#10003; Checkout - Confirm Rental</button>
                     </form>
                 <?php } ?>
             </div>

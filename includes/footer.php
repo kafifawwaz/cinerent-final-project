@@ -29,6 +29,6 @@ $basePath = $basePath ?? ((strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false)
     </div>
   </div>
   <div class="footer-bottom">
-    <p>&copy; 2026 CineRent &mdash; All rights reserved.</p>
+    <p>&copy; 2026 CineRent - All rights reserved.</p>
   </div>
 </footer>

@@ -36,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
     $description = trim($_POST['description'] ?? '');
     $imageURL = trim($_POST['imageURL'] ?? '');
     $currentYear = (int) date('Y');
+    $urlPath = parse_url($imageURL, PHP_URL_PATH) ?: '';
+    $ext = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
 
     // pastikan genreId ada di tabel Genre
     $genreValid = false;
@@ -61,6 +63,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_film'])) {
         $error = "Description is required (max 300 characters).";
     } else if (empty($imageURL)) {
         $error = "Poster Image URL is required.";
+    } else if (!filter_var($imageURL, FILTER_VALIDATE_URL)) {
+        $error = "Please enter a valid Poster Image URL.";
+    } else if (!in_array($ext, ['png', 'jpg'], true)) {
+        $error = "Image URL must end with .png or .jpg.";
     } else {
         $updateStatement = mysqli_prepare(
             $scann,

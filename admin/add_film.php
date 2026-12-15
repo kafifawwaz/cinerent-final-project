@@ -24,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     $description = trim($_POST['description'] ?? '');
     $imageURL = trim($_POST['imageURL'] ?? '');
     $currentYear = (int) date('Y');
+    $urlPath = parse_url($imageURL, PHP_URL_PATH) ?: '';
+    $ext = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
 
     // pastikan genreId ada di tabel Genre
     $genreValid = false;
@@ -37,18 +39,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
 
     if (strlen($title) < 3 || strlen($title) > 50) {
         $error = "Title must be between 3 and 50 characters.";
-    } elseif (!$genreValid) {
+    } else if (!$genreValid) {
         $error = "Please select a valid genre.";
-    } elseif (empty($director) || strlen($director) > 50) {
+    } else if (empty($director) || strlen($director) > 50) {
         $error = "Director is required (max 50 characters).";
-    } elseif (!$releaseYear || $releaseYear < 1888 || $releaseYear > $currentYear) {
+    } else if (!$releaseYear || $releaseYear < 1888 || $releaseYear > $currentYear) {
         $error = "Release year must be a valid year up to $currentYear.";
-    } elseif ($stock === false || $stock < 0) {
+    } else if ($stock === false || $stock < 0) {
         $error = "Stock must be 0 or greater.";
-    } elseif (empty($description) || strlen($description) > 300) {
+    } else if (empty($description) || strlen($description) > 300) {
         $error = "Description is required (max 300 characters).";
-    } elseif (empty($imageURL)) {
+    } else if (empty($imageURL)) {
         $error = "Poster Image URL is required.";
+    } else if (!filter_var($imageURL, FILTER_VALIDATE_URL)) {
+        $error = "Please enter a valid Poster Image URL.";
+    } else if (!in_array($ext, ['png', 'jpg'], true)) {
+        $error = "Image URL must end with .png or .jpg.";
     } else {
         $statement = mysqli_prepare(
             $scann,

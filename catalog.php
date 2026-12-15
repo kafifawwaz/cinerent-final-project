@@ -32,8 +32,8 @@ $orderByMap = [
 $orderBy = $orderByMap[$sort] ?? 'Films.title ASC';
 
 $query = "SELECT Films.*, Genre.name AS genreName
-          FROM Films
-          JOIN Genre ON Films.genreId = Genre.id";
+        FROM Films
+        JOIN Genre ON Films.genreId = Genre.id";
 if (count($kondisiFilter) > 0) {
     $query .= " WHERE " . implode(" AND ", $kondisiFilter);
 }

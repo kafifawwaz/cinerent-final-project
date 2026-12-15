@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
     } else if (!filter_var($imageURL, FILTER_VALIDATE_URL)) {
         $error = "Please enter a valid Poster Image URL.";
     } else if (!in_array($ext, ['png', 'jpg'], true)) {
-        $error = "Image URL must end with .png or .jpg.";
+        $error = "Image URL must be in a .png or .jpg format.";
     } else {
         $statement = mysqli_prepare(
             $scann,

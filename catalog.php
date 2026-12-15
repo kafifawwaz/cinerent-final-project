@@ -131,6 +131,13 @@ $hasilGenre = mysqli_query($scann, $queryGenre);
                                 <div class="movie-stock <?php echo $stockClass; ?>">
                                     <?php echo $stockText; ?>
                                 </div>
+
+                                <!-- Description kami bingung seharusnya ada atau tidak, di PDF nya di text bilang ada,
+                                 tetapi di contoh gambar nya tidak ada. Jadi saya tambahkan saja, jika sebaiknya tidak ada,
+                                 tinggal di comment out saja -->
+                                <p class="movie-description">
+                                    <?php echo htmlspecialchars($film['description'])?>
+                                </p>
                                 <a class="view-detail-button" href="film_detail.php?id=<?php echo (int) $film['id']; ?>">View Detail</a>
                             </div>
                         </div>

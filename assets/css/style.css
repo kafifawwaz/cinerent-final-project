@@ -211,6 +211,11 @@ main {
   font-weight: 600;
 }
 
+.movie-description {
+  color: var(--text-secondary-color);
+  font-size: 0.875rem;
+}
+
 .stock-available {
   color: #2ecc71;
 }

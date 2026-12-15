@@ -41,8 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_film'])) {
         $error = "Title must be between 3 and 50 characters.";
     } else if (!$genreValid) {
         $error = "Please select a valid genre.";
+        // director di buat > 50 
+        // karna kalau minimum 50, nama tidak mungkin di panjang panjangin
     } else if (empty($director) || strlen($director) > 50) {
-        $error = "Director is required (max 50 characters).";
+        $error = "Director is required.";
     } else if (!$releaseYear || $releaseYear < 1888 || $releaseYear > $currentYear) {
         $error = "Release year must be a valid year up to $currentYear.";
     } else if ($stock === false || $stock < 0) {

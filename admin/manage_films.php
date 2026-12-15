@@ -1,98 +1,81 @@
-<?php 
+<?php
+
 require_once 'auth_check.php';
 
-$message = $_SESSION['admin_film_message'] ?? '';
-unset($_SESSION['admin_film_message']);
+// Handler untuk proses pengembalian film (Mark as Returned)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_returned'])) {
+    $rentalId = filter_input(INPUT_POST, 'rental_id', FILTER_VALIDATE_INT);
 
-// Hapus Film
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_film'])) {
-    $hapusId = filter_input(INPUT_POST, 'film_id', FILTER_VALIDATE_INT);
-    if ($hapusId) {
+    if ($rentalId) {
+        mysqli_begin_transaction($scann);
+
         try {
-            // cek apa film pernah disewa (gunakan kolom filmId, bukan id)
-            $cekSewa = mysqli_prepare($scann, "SELECT filmId FROM RentalDetails WHERE filmId = ? LIMIT 1");
-            mysqli_stmt_bind_param($cekSewa, "i", $hapusId);
-            mysqli_stmt_execute($cekSewa);
-            $pernahDisewa = mysqli_num_rows(mysqli_stmt_get_result($cekSewa)) > 0;
-            mysqli_stmt_close($cekSewa);
-
-            if ($pernahDisewa) {
-                $_SESSION['admin_film_message'] = "Cannot delete film because it has existing rental records.";
-            } else {
-                // clear dari keranjang user (kalau ada) biar gak kena Foreign Key error
-                $hapusCart = mysqli_prepare($scann, "DELETE FROM CartItems WHERE filmId = ?");
-                mysqli_stmt_bind_param($hapusCart, "i", $hapusId);
-                mysqli_stmt_execute($hapusCart);
-                mysqli_stmt_close($hapusCart);
-
-                // Hapus film dari tabel Films
-                $hapusStatement = mysqli_prepare($scann, "DELETE FROM Films WHERE id = ?");
-                mysqli_stmt_bind_param($hapusStatement, "i", $hapusId);
-                mysqli_stmt_execute($hapusStatement);
-                mysqli_stmt_close($hapusStatement);
-
-                $_SESSION['admin_film_message'] = "Film deleted successfully.";
+            // lock baris rental & mastiin belum berstatus 'returned' (biar ga stok bertambah 2x)
+            $checkStmt = mysqli_prepare($scann, "SELECT status FROM Rentals WHERE id = ? FOR UPDATE");
+            mysqli_stmt_bind_param($checkStmt, "i", $rentalId);
+            mysqli_stmt_execute($checkStmt);
+            $rentalData = mysqli_fetch_assoc(mysqli_stmt_get_result($checkStmt));
+            mysqli_stmt_close($checkStmt);
+            if (!$rentalData) {
+                throw new Exception("Rental transaction not found.");
             }
-        } catch (mysqli_sql_exception $e) {
-            $_SESSION['admin_film_message'] = "Failed to delete film: " . $e->getMessage();
+            if (strtolower($rentalData['status']) === 'returned') {
+                throw new Exception("This rental has already been marked as returned.");
+            }
+            // Ubah status jadi 'returned' dan isi returnDate dengan tanggal hari ini
+            $updateRental = mysqli_prepare(
+                $scann,
+                "UPDATE Rentals SET status = 'returned', returnDate = CURDATE() WHERE id = ?"
+            );
+            mysqli_stmt_bind_param($updateRental, "i", $rentalId);
+            mysqli_stmt_execute($updateRental);
+            mysqli_stmt_close($updateRental);
+
+            // balikin stok (+1) buat semua film dalam transaksi rental ini
+            $restoreStock = mysqli_prepare(
+                $scann,
+                "UPDATE Films f
+                INNER JOIN RentalDetails rd ON f.id = rd.filmId
+                SET f.stock = f.stock + 1
+                WHERE rd.rentalId = ?"
+            );
+            mysqli_stmt_bind_param($restoreStock, "i", $rentalId);
+            mysqli_stmt_execute($restoreStock);
+            mysqli_stmt_close($restoreStock);
+            mysqli_commit($scann);
+            $_SESSION['admin_rental_message'] = "Rental #$rentalId marked as returned and film stock restored.";
+        } catch (Exception $e) {
+            mysqli_rollback($scann);
+            $_SESSION['admin_rental_error'] = $e->getMessage();
         }
     }
-    header("Location: manage_films.php");
+    header("Location: manage_rentals.php");
     exit;
 }
+$query = "SELECT Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, 
+        Rentals.status, GROUP_CONCAT(Films.title SEPARATOR '||') AS film_list
+        FROM Rentals
+        JOIN Users
+        ON Rentals.userId = Users.id
+        LEFT JOIN RentalDetails
+        ON Rentals.id = RentalDetails.rentalId
+        LEFT JOIN Films
+        ON RentalDetails.filmId = Films.id
+        GROUP BY Rentals.id, Users.username, Users.email, Rentals.borrowDate, Rentals.dueDate, Rentals.returnDate, Rentals.status
+        ORDER BY Rentals.id";
 
-// Logika Filter Search & Genre
-$search = trim($_GET['search'] ?? '');
-$genreFilter = filter_input(INPUT_GET, 'genre', FILTER_VALIDATE_INT);
-
-$kondisi = [];
-$nilai = [];
-$tipe = '';
-
-if ($search !== '') {
-    $kondisi[] = "(Films.title LIKE ? OR Films.director LIKE ?)";
-    $kataKunci = '%' . $search . '%';
-    $nilai[] = $kataKunci;
-    $nilai[] = $kataKunci;
-    $tipe .= 'ss';
+$result = mysqli_query($scann, $query);
+if (!$result) {
+    die("Query Failed: " . mysqli_error($scann));       
 }
-
-if ($genreFilter) {
-    $kondisi[] = "Films.genreId = ?";
-    $nilai[] = $genreFilter;
-    $tipe .= 'i';
-}
-
-$query = "SELECT Films.*, Genre.name AS genreName
-        FROM Films
-        JOIN Genre ON Films.genreId = Genre.id";
-
-if (count($kondisi) > 0) {
-    $query .= " WHERE " . implode(" AND ", $kondisi);
-}
-$query .= " ORDER BY Films.id ASC";
-
-$statement = mysqli_prepare($scann, $query);
-if (count($nilai) > 0) {
-    mysqli_stmt_bind_param($statement, $tipe, ...$nilai);
-}
-
-mysqli_stmt_execute($statement);
-$films = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
-mysqli_stmt_close($statement);
-
-$genres = mysqli_fetch_all(
-    mysqli_query($scann, "SELECT id, name FROM Genre ORDER BY name ASC"),
-    MYSQLI_ASSOC
-);
+$total_rentals = mysqli_num_rows($result);
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Films - CineRent Admin</title>
+    <title>Manage Rentals - CineRent</title>
     <link rel="stylesheet" href="../assets/css/header.css">
     <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -104,75 +87,84 @@ $genres = mysqli_fetch_all(
     <main class="admin-container">
         <div class="admin-header">
             <div class="admin-header-text">
-                <h1>Manage Films</h1>
-                <p><?= count($films) ?> films found</p>
+                <h1>Manage Rentals</h1>
+                <p><?php echo $total_rentals; ?> total transactions</p>
             </div>
-            <div class="actions-cell">
-                <a href="dashboard.php" class="third-button">&larr; Dashboard</a>
-                <a href="add_film.php" class="primary-button">+ Add New Film</a>
-            </div>
+            <a href="dashboard.php" class="secondary-button">&larr; Dashboard</a>
         </div>
 
-        <?php if (!empty($message)) { ?>
-            <div class="admin-message"><?= htmlspecialchars($message) ?></div>
+        <?php if (!empty($_SESSION['admin_rental_message'])) { ?>
+            <div class="admin-success" style="background-color: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+                <?= htmlspecialchars($_SESSION['admin_rental_message']) ?>
+            </div>
+            <?php unset($_SESSION['admin_rental_message']); ?>
         <?php } ?>
 
-        <form method="GET" action="manage_films.php" class="admin-filter">
-            <input type="text" name="search" placeholder="Search by title or director..." value="<?= htmlspecialchars($search) ?>">
-            <select name="genre">
-                <option value="">All Genres</option>
-                <?php foreach ($genres as $g) { ?>
-                    <option value="<?= (int) $g['id'] ?>" <?= ($genreFilter == $g['id']) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($g['name']) ?>
-                    </option>
-                <?php } ?>
-            </select>
-            <button type="submit" class="primary-button">Search</button>
-            <a href="manage_films.php" class="third-button">Reset</a>
-        </form>
+        <?php if (!empty($_SESSION['admin_rental_error'])) { ?>
+            <div class="admin-error">
+                <?= htmlspecialchars($_SESSION['admin_rental_error']) ?>
+            </div>
+            <?php unset($_SESSION['admin_rental_error']); ?>
+        <?php } ?>
 
         <div class="admin-table-wrap">
             <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Poster</th>
-                        <th>Title</th>
-                        <th>Genre</th>
-                        <th>Director</th>
-                        <th>Year</th>
-                        <th>Stock</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (count($films) > 0) { ?>
-                        <?php foreach ($films as $film) { ?>
-                            <tr>
-                                <td><?= (int) $film['id'] ?></td>
-                                <td><img class="admin-poster" src="<?= htmlspecialchars($film['imageURL'] ?? '') ?>" alt="<?= htmlspecialchars($film['title']) ?>"></td>
-                                <td><strong><?= htmlspecialchars($film['title']) ?></strong></td>
-                                <td><?= htmlspecialchars($film['genreName']) ?></td>
-                                <td><?= htmlspecialchars($film['director']) ?></td>
-                                <td><?= htmlspecialchars((string) $film['releaseYear']) ?></td>
-                                <td><?= htmlspecialchars((string) $film['stock']) ?></td>
-                                <td>
-                                    <div class="actions-cell">
-                                        <a href="edit_film.php?id=<?= (int) $film['id'] ?>" class="edit-button">Edit</a>
-                                        <form method="POST" action="manage_films.php" style="display: inline;" onsubmit="return confirm('Delete this film permanently?');">
-                                            <input type="hidden" name="film_id" value="<?= (int) $film['id'] ?>">
-                                            <button type="submit" name="delete_film" class="delete-button">Delete</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php } ?>
-                    <?php } else { ?>
+                <tr>
+                    <th>ID</th>
+                    <th>Member</th>
+                    <th>Films</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                <?php if ($total_rentals > 0) { ?>
+                    <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                        <?php
+                            $isReturned = strtolower($row['status']) === 'returned';
+                            $films = !empty($row['film_list']) ? explode('||', $row['film_list']) : [];
+                        ?>
                         <tr>
-                            <td colspan="8" style="text-align: center;">No films found.</td>
+                            <td><?php echo (int) $row['id']; ?></td>
+                            <td>
+                                <strong><?php echo htmlspecialchars($row['username']); ?></strong>
+                                <div class="cell-subtext"><?php echo htmlspecialchars($row['email']); ?></div>
+                            </td>
+                            <td>
+                                <div class="film-chips">
+                                    <?php foreach ($films as $filmTitle) { ?>
+                                        <span class="film-chip"><?php echo htmlspecialchars($filmTitle); ?></span>
+                                    <?php } ?>
+                                </div>
+                            </td>
+                            <td><?php echo $row['borrowDate'] ? date('d M Y', strtotime($row['borrowDate'])) : '-'; ?></td>
+                            <td><?php echo $row['dueDate'] ? date('d M Y', strtotime($row['dueDate'])) : '-'; ?></td>
+                            <td><?php echo $row['returnDate'] ? date('d M Y', strtotime($row['returnDate'])) : '-'; ?></td>
+                            <td>
+                                <span class="<?php echo $isReturned ? 'badge-returned' : 'badge-active'; ?>">
+                                    <?php echo $isReturned ? 'Returned' : 'Active'; ?>
+                                </span>
+                            </td>
+                            <td>
+                                <?php if (!$isReturned) { ?>
+                                    <form action="manage_rentals.php" method="POST" style="display: inline;" onsubmit="return confirm('Mark rental #<?php echo (int) $row['id']; ?> as returned?');">
+                                        <input type="hidden" name="rental_id" value="<?php echo (int) $row['id']; ?>">
+                                        <button type="submit" name="mark_returned" class="primary-button" style="padding: 6px 12px; font-size: 0.85rem;">
+                                            &#10003; Mark as Returned
+                                        </button>
+                                    </form>
+                                <?php } else { ?>
+                                    <span class="cell-subtext">Completed</span>
+                                <?php } ?>
+                            </td>
                         </tr>
                     <?php } ?>
-                </tbody>
+                <?php } else { ?>
+                    <tr>
+                        <td colspan="8" style="text-align: center;">No rental transactions found.</td>
+                    </tr>
+                <?php } ?>
             </table>
         </div>
     </main>

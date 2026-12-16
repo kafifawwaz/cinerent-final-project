@@ -63,10 +63,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         try {
             $lockQuery = "SELECT Films.id, Films.title, Films.stock
-                          FROM CartItems
-                          JOIN Films ON CartItems.filmId = Films.id
-                          WHERE CartItems.userId = ?
-                          FOR UPDATE";
+                        FROM CartItems
+                        JOIN Films ON CartItems.filmId = Films.id
+                        WHERE CartItems.userId = ?
+                        FOR UPDATE";
             $lockStmt = mysqli_prepare($scann, $lockQuery);
             mysqli_stmt_bind_param($lockStmt, "i", $user_id);
             mysqli_stmt_execute($lockStmt);
